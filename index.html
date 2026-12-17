@@ -17,7 +17,7 @@
   <style>
     :root {
       --bg-obsidian: #0B0F19;
-      --panel-bg: rgba(11, 15, 25, 0.80);
+      --panel-bg: rgba(11, 15, 25, 0.82);
       --panel-border: rgba(226, 232, 240, 0.14);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
@@ -87,7 +87,7 @@
       font-size: 0.8rem;
       color: var(--text-muted);
       line-height: 1.45;
-      margin: 0 0 18px 0;
+      margin: 0 0 16px 0;
     }
 
     /* KPI Cards */
@@ -95,7 +95,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .kpi-card {
@@ -132,6 +132,54 @@
       margin: 0 0 10px 0;
       padding-top: 14px;
       border-top: 1px solid rgba(226, 232, 240, 0.1);
+    }
+
+    /* Basin Fly-To Button Grid */
+    .basin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .basin-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(226, 232, 240, 0.12);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .basin-btn:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .basin-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan-1992);
+      color: #FFFFFF;
+    }
+
+    .basin-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .basin-btn.active .basin-count {
+      color: var(--cyan-1992);
     }
 
     .layer-list {
@@ -303,7 +351,7 @@
   <aside class="panel">
     <div class="eyebrow">Kashmir Himalaya · 1992–2024</div>
     <h1 class="title">Glacial Lake Dynamics &amp; GLOF Monitor</h1>
-    <p class="subtitle">Click any glowing lake to fly in and inspect 32-year area change and GLOF risk.</p>
+    <p class="subtitle">Jump to a watershed below or click any glowing lake to inspect 32-year change.</p>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -315,6 +363,10 @@
         <div class="kpi-label">High / Very High</div>
       </div>
     </div>
+
+    <!-- Step 8: 3D Basin Fly-To Camera Buttons -->
+    <div class="section-title">Fly to Basin</div>
+    <div class="basin-grid" id="basin-buttons"></div>
 
     <div class="section-title">Map Layers</div>
     <div class="layer-list">
@@ -388,12 +440,19 @@
   <div id="map"></div>
 
   <script>
-    const map = new maplibregl.Map({
-      container: 'map',
-      center: [74.95, 34.15], // Wide view across the Kashmir Himalaya lake belt
+    const INITIAL_VIEW = {
+      center: [74.95, 34.15],
       zoom: 9.2,
       pitch: 52,
-      bearing: 15,
+      bearing: 15
+    };
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      center: INITIAL_VIEW.center,
+      zoom: INITIAL_VIEW.zoom,
+      pitch: INITIAL_VIEW.pitch,
+      bearing: INITIAL_VIEW.bearing,
       maxPitch: 85,
       style: {
         version: 8,
@@ -443,7 +502,6 @@
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 
-    // Filter expressions for High/Very High vs Low/Medium GLOF susceptibility
     const isHighRiskExpr = [
       'match',
       ['downcase', ['to-string', ['get', 'sus_class']]],
@@ -500,13 +558,108 @@
         .addTo(map);
     }
 
+    // Build dynamic Basin Fly-To camera buttons from your real GeoJSON
+    function buildBasinButtons(features) {
+      const container = document.getElementById('basin-buttons');
+      container.innerHTML = '';
+
+      // Group lakes by Watershed and track bounds + counts
+      const basins = {};
+      features.forEach((f) => {
+        const p = f.properties || {};
+        const name = String(p.Watershed || '').trim();
+        const lng = Number(p.xcoord);
+        const lat = Number(p.ycoord);
+        if (!name || !Number.isFinite(lng) || !Number.isFinite(lat)) return;
+
+        if (!basins[name]) {
+          basins[name] = { name, count: 0, highRisk: 0, coords: [] };
+        }
+        basins[name].count += 1;
+        basins[name].coords.push([lng, lat]);
+
+        const cls = String(p.sus_class || '').toLowerCase();
+        if (cls === 'high' || cls === 'very high') basins[name].highRisk += 1;
+      });
+
+      // Pick top 5 basins by High/Very High risk first, then total lake count
+      const topBasins = Object.values(basins)
+        .sort((a, b) => (b.highRisk - a.highRisk) || (b.count - a.count))
+        .slice(0, 5);
+
+      function setActiveButton(clickedBtn) {
+        container.querySelectorAll('.basin-btn').forEach((b) => b.classList.remove('active'));
+        clickedBtn.classList.add('active');
+      }
+
+      // 1. "All Kashmir" Reset Button
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'basin-btn active';
+      const resetLabel = document.createElement('span');
+      resetLabel.textContent = 'All Kashmir';
+      const resetCount = document.createElement('span');
+      resetCount.className = 'basin-count';
+      resetCount.textContent = features.length;
+      resetBtn.append(resetLabel, resetCount);
+
+      resetBtn.addEventListener('click', () => {
+        setActiveButton(resetBtn);
+        if (activePopup) activePopup.remove();
+        map.flyTo({ ...INITIAL_VIEW, duration: 1600 });
+      });
+      container.appendChild(resetBtn);
+
+      // 2. Top 5 Watershed Fly-To Buttons
+      topBasins.forEach((basin) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'basin-btn';
+        const label = document.createElement('span');
+        label.textContent = basin.name;
+        const count = document.createElement('span');
+        count.className = 'basin-count';
+        count.textContent = basin.count;
+        btn.append(label, count);
+
+        btn.addEventListener('click', () => {
+          setActiveButton(btn);
+          if (activePopup) activePopup.remove();
+
+          if (basin.coords.length === 1) {
+            map.flyTo({
+              center: basin.coords[0],
+              zoom: 12.2,
+              pitch: 56,
+              bearing: 18,
+              duration: 1600
+            });
+            return;
+          }
+
+          const bounds = new maplibregl.LngLatBounds();
+          basin.coords.forEach((c) => bounds.extend(c));
+          const leftPad = window.innerWidth > 768 ? 360 : 40;
+
+          map.fitBounds(bounds, {
+            padding: { top: 70, bottom: 70, left: leftPad, right: 70 },
+            pitch: 56,
+            bearing: 18,
+            maxZoom: 12.2,
+            duration: 1700
+          });
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
     map.on('load', async () => {
       try {
         const response = await fetch('./data/kashmir_lakes_master_web.geojson');
         if (!response.ok) throw new Error('File not found: data/kashmir_lakes_master_web.geojson');
         const lakeData = await response.json();
 
-        // Update live KPI cards from your real dataset
         const totalLakes = lakeData.features.length;
         const highRiskCount = lakeData.features.filter((f) => {
           const cls = String(f.properties.sus_class || '').toLowerCase();
@@ -515,6 +668,9 @@
 
         document.getElementById('kpi-total').textContent = totalLakes;
         document.getElementById('kpi-highrisk').textContent = highRiskCount;
+
+        // Build Basin Fly-To buttons
+        buildBasinButtons(lakeData.features);
 
         // Build glowing regional markers from xcoord & ycoord
         const centroidPoints = {
@@ -611,13 +767,11 @@
           'lakes-standard-fill'
         ];
 
-        // Change cursor to pointer when hovering any lake
         map.on('mousemove', (e) => {
           const hits = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
           map.getCanvas().style.cursor = hits.length ? 'pointer' : '';
         });
 
-        // Single unified click handler (prevents double pop-ups)
         map.on('click', (e) => {
           const hits = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
           if (!hits.length) return;
