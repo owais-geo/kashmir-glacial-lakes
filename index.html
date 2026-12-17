@@ -20,7 +20,7 @@
   <style>
     :root {
       --bg-obsidian: #0B0F19;
-      --panel-bg: rgba(11, 15, 25, 0.84);
+      --panel-bg: rgba(11, 15, 25, 0.85);
       --panel-border: rgba(226, 232, 240, 0.14);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
@@ -55,7 +55,7 @@
       position: absolute;
       top: 20px;
       left: 20px;
-      width: 336px;
+      width: 344px;
       max-height: calc(100vh - 40px);
       overflow-y: auto;
       padding: 20px;
@@ -68,7 +68,6 @@
       z-index: 10;
     }
 
-    /* Subtle dark scrollbar for smaller screens */
     .panel::-webkit-scrollbar { width: 5px; }
     .panel::-webkit-scrollbar-track { background: transparent; }
     .panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
@@ -84,7 +83,7 @@
 
     .title {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.32rem;
+      font-size: 1.3rem;
       font-weight: 700;
       line-height: 1.2;
       margin: 0 0 6px 0;
@@ -92,10 +91,124 @@
     }
 
     .subtitle {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       line-height: 1.45;
-      margin: 0 0 16px 0;
+      margin: 0 0 14px 0;
+    }
+
+    /* Step 17: Instant Search Bar */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 30px 9px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(226, 232, 240, 0.15);
+      border-radius: 9px;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .search-input::placeholder { color: #64748B; }
+
+    .search-input:focus {
+      border-color: var(--cyan-1992);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      padding: 2px 5px;
+      line-height: 1;
+    }
+
+    .search-clear:hover { color: var(--text-main); }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: rgba(11, 15, 25, 0.97);
+      border: 1px solid rgba(226, 232, 240, 0.2);
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 30;
+      display: none;
+    }
+
+    .search-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.07);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: rgba(56, 189, 248, 0.14); }
+
+    .search-item-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .search-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .search-name {
+      font-size: 0.79rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .search-empty {
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
     }
 
     /* KPI Cards */
@@ -103,14 +216,14 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .kpi-card {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(226, 232, 240, 0.1);
       border-radius: 10px;
-      padding: 12px;
+      padding: 11px 12px;
     }
 
     .kpi-value {
@@ -125,7 +238,7 @@
     .kpi-value.coral { color: var(--coral-risk); }
 
     .kpi-label {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -135,14 +248,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 0 0 10px 0;
-      padding-top: 14px;
+      gap: 8px;
+      margin: 0 0 9px 0;
+      padding-top: 13px;
       border-top: 1px solid rgba(226, 232, 240, 0.1);
     }
 
     .section-title {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--text-muted);
@@ -151,32 +265,67 @@
 
     .scope-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       color: var(--cyan-1992);
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.28);
       padding: 2px 7px;
       border-radius: 999px;
+      max-width: 175px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Chart.js Container */
-    .chart-box {
-      position: relative;
-      height: 138px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(226, 232, 240, 0.08);
-      border-radius: 10px;
-      padding: 10px 12px 6px 8px;
-      margin-bottom: 16px;
+    /* Step 17: Lake-Type Filter Pills */
+    .type-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
     }
+
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(226, 232, 240, 0.13);
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .type-pill:hover {
+      border-color: rgba(255, 42, 133, 0.5);
+      color: var(--text-main);
+    }
+
+    .type-pill.active {
+      background: rgba(255, 42, 133, 0.18);
+      border-color: var(--coral-risk);
+      color: #FFFFFF;
+    }
+
+    .type-pill-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: #64748B;
+    }
+
+    .type-pill.active .type-pill-count { color: #FF99C8; }
 
     /* Basin Fly-To Button Grid */
     .basin-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 7px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .basin-btn {
@@ -217,11 +366,23 @@
 
     .basin-btn.active .basin-count { color: var(--cyan-1992); }
 
+    /* Chart.js Container */
+    .chart-box {
+      position: relative;
+      height: 132px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(226, 232, 240, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px 6px 8px;
+      margin-bottom: 14px;
+    }
+
     .layer-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 9px;
+      margin-bottom: 14px;
     }
 
     .layer-row {
@@ -229,7 +390,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       user-select: none;
     }
@@ -261,7 +422,6 @@
     .swatch-glacier { background: var(--glacier-rgi); border: 1px solid rgba(226, 232, 240, 0.55); }
     .swatch-terrain { background: #64748B; }
 
-    /* Minimal Toggle Switch */
     .switch {
       position: relative;
       width: 34px;
@@ -386,12 +546,25 @@
   <aside class="panel">
     <div class="eyebrow">Kashmir Himalaya · 1992–2024</div>
     <h1 class="title">Glacial Lake Dynamics &amp; GLOF Monitor</h1>
-    <p class="subtitle">Select a basin to fly in and filter live metrics, or click any glowing lake.</p>
+    <p class="subtitle">Search any lake by name or ID, filter by glacial type, or jump to a watershed.</p>
+
+    <!-- Step 17: Instant Lake Search -->
+    <div class="search-wrap">
+      <input
+        type="text"
+        id="lake-search"
+        class="search-input"
+        placeholder="Search lake, KH_ID, or basin (e.g. Katar Nag)..."
+        autocomplete="off"
+      />
+      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search">&times;</button>
+      <div id="search-results" class="search-results"></div>
+    </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-value cyan" id="kpi-total">...</div>
-        <div class="kpi-label">Mapped Lakes</div>
+        <div class="kpi-label">Filtered Lakes</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-value coral" id="kpi-highrisk">...</div>
@@ -399,13 +572,19 @@
       </div>
     </div>
 
-    <!-- Step 8: 3D Basin Fly-To Camera Buttons -->
+    <!-- Step 17: Lake-Type Filter Pills -->
+    <div class="section-header">
+      <div class="section-title">Filter by Lake Type</div>
+    </div>
+    <div class="type-grid" id="type-pills"></div>
+
+    <!-- 3D Basin Fly-To Camera Buttons -->
     <div class="section-header">
       <div class="section-title">Fly to Basin</div>
     </div>
     <div class="basin-grid" id="basin-buttons"></div>
 
-    <!-- Step 9: Live Chart.js GLOF Susceptibility Breakdown -->
+    <!-- Live Chart.js GLOF Susceptibility Breakdown -->
     <div class="section-header">
       <div class="section-title">GLOF Susceptibility</div>
       <span class="scope-pill" id="chart-scope">All Kashmir</span>
@@ -559,6 +738,12 @@
     ];
     const isStandardExpr = ['!', isHighRiskExpr];
 
+    const HIGH_RISK_LAYERS = ['lakes-highrisk-fill', 'lakes-highrisk-line', 'lakes-highrisk-glow', 'lakes-highrisk-dots'];
+    const STANDARD_LAYERS = ['lakes-standard-fill', 'lakes-standard-line', 'lakes-standard-dots'];
+
+    let allLakeFeatures = [];
+    let selectedBasin = 'ALL';
+    let selectedType = 'ALL';
     let activePopup = null;
     let riskChart = null;
 
@@ -568,8 +753,42 @@
       return Number.isFinite(n) ? `${n.toFixed(2)}${suffix}` : 'N/A';
     }
 
-    // Count lakes across the 5 GLOF susceptibility tiers & update KPIs + Chart.js
-    function updateDashboardMetrics(featuresSubset, scopeLabel) {
+    function shortTypeLabel(raw) {
+      const s = String(raw || '').trim();
+      const lower = s.toLowerCase();
+      if (lower.includes('non-ice')) return 'Non-Ice-Contact';
+      if (lower.includes('ice-contact') || lower.includes('ice contact')) return 'Ice-Contact';
+      if (lower.includes('origin')) return 'Glacier-Origin';
+      return s || 'Other';
+    }
+
+    // Apply current Lake-Type filter cleanly to every MapLibre layer
+    function applyMapTypeFilter() {
+      const highFilter = selectedType === 'ALL'
+        ? isHighRiskExpr
+        : ['all', isHighRiskExpr, ['==', ['to-string', ['get', 'type_label']], selectedType]];
+
+      const stdFilter = selectedType === 'ALL'
+        ? isStandardExpr
+        : ['all', isStandardExpr, ['==', ['to-string', ['get', 'type_label']], selectedType]];
+
+      HIGH_RISK_LAYERS.forEach((id) => {
+        if (map.getLayer(id)) map.setFilter(id, highFilter);
+      });
+      STANDARD_LAYERS.forEach((id) => {
+        if (map.getLayer(id)) map.setFilter(id, stdFilter);
+      });
+    }
+
+    // Recalculate KPIs + Chart.js for the combined Basin & Lake-Type filter
+    function refreshDashboardMetrics() {
+      const subset = allLakeFeatures.filter((f) => {
+        const p = f.properties || {};
+        const basinOk = selectedBasin === 'ALL' || String(p.Watershed || '').trim() === selectedBasin;
+        const typeOk = selectedType === 'ALL' || String(p.type_label || '').trim() === selectedType;
+        return basinOk && typeOk;
+      });
+
       const counts = {
         'very high': 0,
         'high': 0,
@@ -578,7 +797,7 @@
         'very low': 0
       };
 
-      featuresSubset.forEach((f) => {
+      subset.forEach((f) => {
         const cls = String((f.properties && f.properties.sus_class) || '').toLowerCase().trim();
         if (Object.prototype.hasOwnProperty.call(counts, cls)) {
           counts[cls] += 1;
@@ -586,9 +805,14 @@
       });
 
       const highTotal = counts['very high'] + counts['high'];
-      document.getElementById('kpi-total').textContent = featuresSubset.length;
+      document.getElementById('kpi-total').textContent = subset.length;
       document.getElementById('kpi-highrisk').textContent = highTotal;
-      document.getElementById('chart-scope').textContent = scopeLabel;
+
+      const basinText = selectedBasin === 'ALL' ? 'All Kashmir' : `${selectedBasin}`;
+      const scopeText = selectedType === 'ALL'
+        ? basinText
+        : `${basinText} · ${shortTypeLabel(selectedType)}`;
+      document.getElementById('chart-scope').textContent = scopeText;
 
       const dataValues = [
         counts['very high'],
@@ -612,14 +836,14 @@
           datasets: [{
             data: dataValues,
             backgroundColor: [
-              '#FF2A85',                  // Very High: Electric Coral
-              'rgba(255, 42, 133, 0.58)', // High: Coral Soft
-              '#38BDF8',                  // Medium: Ice Cyan
-              'rgba(56, 189, 248, 0.52)', // Low: Cyan Soft
-              'rgba(148, 163, 184, 0.35)' // Very Low: Muted Slate
+              '#FF2A85',
+              'rgba(255, 42, 133, 0.58)',
+              '#38BDF8',
+              'rgba(56, 189, 248, 0.52)',
+              'rgba(148, 163, 184, 0.35)'
             ],
             borderRadius: 4,
-            barThickness: 12
+            barThickness: 11
           }]
         },
         options: {
@@ -635,9 +859,7 @@
               titleFont: { family: 'Space Grotesk', size: 12 },
               bodyFont: { family: 'JetBrains Mono', size: 11 },
               displayColors: false,
-              callbacks: {
-                label: (item) => `${item.raw} lakes`
-              }
+              callbacks: { label: (item) => `${item.raw} lakes` }
             }
           },
           scales: {
@@ -704,6 +926,172 @@
         .addTo(map);
     }
 
+    // Build dynamic Lake-Type filter pills from type_label
+    function buildTypePills(features) {
+      const container = document.getElementById('type-pills');
+      container.innerHTML = '';
+
+      const counts = {};
+      features.forEach((f) => {
+        const label = String((f.properties && f.properties.type_label) || '').trim();
+        if (!label) return;
+        counts[label] = (counts[label] || 0) + 1;
+      });
+
+      const entries = Object.entries(counts).sort((a, b) => a[1] - b[1]);
+
+      function selectType(typeValue) {
+        selectedType = typeValue;
+        container.querySelectorAll('.type-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.typeValue === typeValue);
+        });
+        if (activePopup) activePopup.remove();
+        applyMapTypeFilter();
+        refreshDashboardMetrics();
+      }
+
+      // "All Types" pill
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'type-pill active';
+      allBtn.dataset.typeValue = 'ALL';
+      const allTxt = document.createElement('span');
+      allTxt.textContent = 'All Types';
+      const allCnt = document.createElement('span');
+      allCnt.className = 'type-pill-count';
+      allCnt.textContent = features.length;
+      allBtn.append(allTxt, allCnt);
+      allBtn.addEventListener('click', () => selectType('ALL'));
+      container.appendChild(allBtn);
+
+      // Individual glacial lake type pills
+      entries.forEach(([rawLabel, cnt]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'type-pill';
+        btn.dataset.typeValue = rawLabel;
+        btn.title = rawLabel;
+        const txt = document.createElement('span');
+        txt.textContent = shortTypeLabel(rawLabel);
+        const badge = document.createElement('span');
+        badge.className = 'type-pill-count';
+        badge.textContent = cnt;
+        btn.append(txt, badge);
+        btn.addEventListener('click', () => selectType(rawLabel));
+        container.appendChild(btn);
+      });
+
+      return selectType;
+    }
+
+    // Setup instant search across Name, lake_id, and Watershed
+    function setupLakeSearch(features, selectTypeFn) {
+      const input = document.getElementById('lake-search');
+      const clearBtn = document.getElementById('search-clear');
+      const resultsBox = document.getElementById('search-results');
+
+      function hideResults() {
+        resultsBox.style.display = 'none';
+      }
+
+      function renderMatches(query) {
+        const q = query.trim().toLowerCase();
+        clearBtn.style.display = q ? 'block' : 'none';
+
+        if (!q) {
+          hideResults();
+          return;
+        }
+
+        const matches = features.filter((f) => {
+          const p = f.properties || {};
+          const id = String(p.lake_id || '').toLowerCase();
+          const name = String(p.Name || '').toLowerCase();
+          const basin = String(p.Watershed || '').toLowerCase();
+          return id.includes(q) || name.includes(q) || basin.includes(q);
+        }).slice(0, 7);
+
+        resultsBox.innerHTML = '';
+
+        if (!matches.length) {
+          const empty = document.createElement('div');
+          empty.className = 'search-empty';
+          empty.textContent = 'No matching glacial lakes found.';
+          resultsBox.appendChild(empty);
+          resultsBox.style.display = 'block';
+          return;
+        }
+
+        matches.forEach((feat) => {
+          const p = feat.properties || {};
+          const cls = String(p.sus_class || '').toLowerCase();
+          const isHigh = cls === 'high' || cls === 'very high';
+
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'search-item';
+
+          const left = document.createElement('div');
+          left.className = 'search-item-main';
+
+          const dot = document.createElement('span');
+          dot.className = 'search-dot';
+          dot.style.background = isHigh ? '#FF2A85' : '#38BDF8';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'search-name';
+          nameSpan.textContent = p.Name || 'Unnamed Lake';
+
+          left.append(dot, nameSpan);
+
+          const subSpan = document.createElement('span');
+          subSpan.className = 'search-sub';
+          subSpan.textContent = `${p.lake_id || ''} · ${p.Watershed || ''}`;
+
+          item.append(left, subSpan);
+
+          item.addEventListener('click', () => {
+            // If this lake is hidden by a Lake-Type filter, automatically show All Types
+            if (selectedType !== 'ALL' && String(p.type_label || '').trim() !== selectedType) {
+              selectTypeFn('ALL');
+            }
+
+            const lng = Number(p.xcoord);
+            const lat = Number(p.ycoord);
+            if (Number.isFinite(lng) && Number.isFinite(lat)) {
+              const coords = [lng, lat];
+              map.flyTo({ center: coords, zoom: 13.8, pitch: 58, bearing: 18, duration: 1600 });
+              openLakePopup(p, coords);
+            }
+
+            input.value = `${p.Name || 'Unnamed Lake'} (${p.lake_id || ''})`;
+            clearBtn.style.display = 'block';
+            hideResults();
+          });
+
+          resultsBox.appendChild(item);
+        });
+
+        resultsBox.style.display = 'block';
+      }
+
+      input.addEventListener('input', (e) => renderMatches(e.target.value));
+      input.addEventListener('focus', (e) => {
+        if (e.target.value.trim()) renderMatches(e.target.value);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        clearBtn.style.display = 'none';
+        hideResults();
+        input.focus();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-wrap')) hideResults();
+      });
+    }
+
     function buildBasinButtons(allFeatures) {
       const container = document.getElementById('basin-buttons');
       container.innerHTML = '';
@@ -717,11 +1105,10 @@
         if (!name || !Number.isFinite(lng) || !Number.isFinite(lat)) return;
 
         if (!basins[name]) {
-          basins[name] = { name, count: 0, highRisk: 0, coords: [], features: [] };
+          basins[name] = { name, count: 0, highRisk: 0, coords: [] };
         }
         basins[name].count += 1;
         basins[name].coords.push([lng, lat]);
-        basins[name].features.push(f);
 
         const cls = String(p.sus_class || '').toLowerCase();
         if (cls === 'high' || cls === 'very high') basins[name].highRisk += 1;
@@ -736,7 +1123,6 @@
         clickedBtn.classList.add('active');
       }
 
-      // 1. "All Kashmir" Reset Button
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
       resetBtn.className = 'basin-btn active';
@@ -749,13 +1135,13 @@
 
       resetBtn.addEventListener('click', () => {
         setActiveButton(resetBtn);
+        selectedBasin = 'ALL';
         if (activePopup) activePopup.remove();
-        updateDashboardMetrics(allFeatures, 'All Kashmir');
+        refreshDashboardMetrics();
         map.flyTo({ ...INITIAL_VIEW, duration: 1600 });
       });
       container.appendChild(resetBtn);
 
-      // 2. Top 5 Watershed Fly-To Buttons (also filter live chart & KPIs)
       topBasins.forEach((basin) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -769,8 +1155,9 @@
 
         btn.addEventListener('click', () => {
           setActiveButton(btn);
+          selectedBasin = basin.name;
           if (activePopup) activePopup.remove();
-          updateDashboardMetrics(basin.features, `${basin.name} Basin`);
+          refreshDashboardMetrics();
 
           if (basin.coords.length === 1) {
             map.flyTo({
@@ -785,7 +1172,7 @@
 
           const bounds = new maplibregl.LngLatBounds();
           basin.coords.forEach((c) => bounds.extend(c));
-          const leftPad = window.innerWidth > 768 ? 364 : 40;
+          const leftPad = window.innerWidth > 768 ? 372 : 40;
 
           map.fitBounds(bounds, {
             padding: { top: 70, bottom: 70, left: leftPad, right: 70 },
@@ -805,14 +1192,11 @@
         const response = await fetch('./data/kashmir_lakes_master_web.geojson');
         if (!response.ok) throw new Error('File not found: data/kashmir_lakes_master_web.geojson');
         const lakeData = await response.json();
-
-        // Populate initial KPIs, Chart.js graph, and Basin Fly-To buttons
-        updateDashboardMetrics(lakeData.features, 'All Kashmir');
-        buildBasinButtons(lakeData.features);
+        allLakeFeatures = lakeData.features;
 
         const centroidPoints = {
           type: 'FeatureCollection',
-          features: lakeData.features
+          features: allLakeFeatures
             .filter((f) => Number.isFinite(Number(f.properties.xcoord)) && Number.isFinite(Number(f.properties.ycoord)))
             .map((f) => ({
               type: 'Feature',
@@ -897,6 +1281,12 @@
           }
         });
 
+        // Initialize Search, Lake-Type Pills, Basin Buttons, KPIs & Chart.js
+        const selectTypeFn = buildTypePills(allLakeFeatures);
+        setupLakeSearch(allLakeFeatures, selectTypeFn);
+        buildBasinButtons(allLakeFeatures);
+        refreshDashboardMetrics();
+
         const interactiveLayers = [
           'lakes-highrisk-dots',
           'lakes-standard-dots',
@@ -957,8 +1347,8 @@
       });
     }
 
-    bindLayerToggle('toggle-highrisk', ['lakes-highrisk-fill', 'lakes-highrisk-line', 'lakes-highrisk-glow', 'lakes-highrisk-dots']);
-    bindLayerToggle('toggle-standard', ['lakes-standard-fill', 'lakes-standard-line', 'lakes-standard-dots']);
+    bindLayerToggle('toggle-highrisk', HIGH_RISK_LAYERS);
+    bindLayerToggle('toggle-standard', STANDARD_LAYERS);
   </script>
 </body>
 </html>
