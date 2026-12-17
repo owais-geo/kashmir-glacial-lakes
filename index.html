@@ -17,7 +17,7 @@
   <style>
     :root {
       --bg-obsidian: #0B0F19;
-      --panel-bg: rgba(11, 15, 25, 0.78);
+      --panel-bg: rgba(11, 15, 25, 0.80);
       --panel-border: rgba(226, 232, 240, 0.14);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
@@ -52,7 +52,7 @@
       position: absolute;
       top: 20px;
       left: 20px;
-      width: 328px;
+      width: 332px;
       max-height: calc(100vh - 40px);
       overflow-y: auto;
       padding: 20px;
@@ -117,7 +117,7 @@
     .kpi-value.coral { color: var(--coral-risk); }
 
     .kpi-label {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -151,10 +151,18 @@
       user-select: none;
     }
 
+    .layer-row.pending { opacity: 0.55; cursor: default; }
+
     .layer-info {
       display: flex;
       align-items: center;
       gap: 9px;
+    }
+
+    .pending-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--text-muted);
     }
 
     .swatch {
@@ -164,8 +172,8 @@
       flex-shrink: 0;
     }
 
-    .swatch-cyan { background: var(--cyan-1992); box-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
-    .swatch-coral { background: var(--coral-risk); box-shadow: 0 0 8px rgba(255, 42, 133, 0.6); }
+    .swatch-cyan { background: var(--cyan-1992); box-shadow: 0 0 8px rgba(56, 189, 248, 0.65); }
+    .swatch-coral { background: var(--coral-risk); box-shadow: 0 0 8px rgba(255, 42, 133, 0.7); }
     .swatch-gold { background: transparent; border: 2px solid var(--gold-ai); }
     .swatch-glacier { background: var(--glacier-rgi); border: 1px solid rgba(226, 232, 240, 0.55); }
     .swatch-terrain { background: #64748B; }
@@ -228,38 +236,32 @@
 
     /* Custom Obsidian Styling for MapLibre Pop-up Cards */
     .maplibregl-popup-content {
-      background: rgba(11, 15, 25, 0.92);
+      background: rgba(11, 15, 25, 0.94);
       backdrop-filter: blur(12px);
       color: #F8FAFC;
-      border: 1px solid rgba(226, 232, 240, 0.18);
+      border: 1px solid rgba(226, 232, 240, 0.2);
       border-radius: 12px;
       padding: 14px 16px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
       font-family: 'Inter', sans-serif;
-      min-width: 230px;
+      min-width: 245px;
     }
 
-    .maplibregl-popup-tip {
-      border-top-color: rgba(11, 15, 25, 0.92) !important;
-    }
-
-    .maplibregl-popup-close-button {
-      color: #94A3B8;
-      font-size: 1.1rem;
-      padding: 4px 8px;
-    }
+    .maplibregl-popup-tip { border-top-color: rgba(11, 15, 25, 0.94) !important; }
+    .maplibregl-popup-close-button { color: #94A3B8; font-size: 1.1rem; padding: 4px 8px; }
 
     .popup-id {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.68rem;
       color: var(--cyan-1992);
       letter-spacing: 0.08em;
+      text-transform: uppercase;
       margin-bottom: 3px;
     }
 
     .popup-name {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       margin: 0 0 2px 0;
     }
@@ -273,21 +275,22 @@
     .popup-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      border-top: 1px solid rgba(226, 232, 240, 0.1);
+      gap: 9px;
+      border-top: 1px solid rgba(226, 232, 240, 0.12);
       padding-top: 10px;
     }
 
     .popup-metric-label {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      margin-bottom: 2px;
     }
 
     .popup-metric-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
     }
 
@@ -300,16 +303,16 @@
   <aside class="panel">
     <div class="eyebrow">Kashmir Himalaya · 1992–2024</div>
     <h1 class="title">Glacial Lake Dynamics &amp; GLOF Monitor</h1>
-    <p class="subtitle">AI-based detection, multi-decadal change analysis, and susceptibility mapping.</p>
+    <p class="subtitle">Click any glowing lake to fly in and inspect 32-year area change and GLOF risk.</p>
 
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-value cyan">155</div>
+        <div class="kpi-value cyan" id="kpi-total">...</div>
         <div class="kpi-label">Mapped Lakes</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-value coral">+26%</div>
-        <div class="kpi-label">Ice-Contact</div>
+        <div class="kpi-value coral" id="kpi-highrisk">...</div>
+        <div class="kpi-label">High / Very High</div>
       </div>
     </div>
 
@@ -317,44 +320,44 @@
     <div class="layer-list">
       <label class="layer-row">
         <span class="layer-info">
-          <span class="swatch swatch-cyan"></span>
-          <span>1992 Baseline Lakes</span>
+          <span class="swatch swatch-coral"></span>
+          <span>High / Very High GLOF Risk</span>
         </span>
         <span class="switch">
-          <input type="checkbox" id="toggle-baseline" checked />
+          <input type="checkbox" id="toggle-highrisk" checked />
           <span class="slider"></span>
         </span>
       </label>
 
       <label class="layer-row">
         <span class="layer-info">
-          <span class="swatch swatch-coral"></span>
-          <span>1992–2024 Expansion / Risk</span>
+          <span class="swatch swatch-cyan"></span>
+          <span>Low / Medium Risk Lakes</span>
         </span>
         <span class="switch">
-          <input type="checkbox" id="toggle-expansion" checked />
+          <input type="checkbox" id="toggle-standard" checked />
           <span class="slider"></span>
         </span>
       </label>
 
-      <label class="layer-row">
+      <label class="layer-row pending">
         <span class="layer-info">
           <span class="swatch swatch-gold"></span>
-          <span>AI Predicted Boundary</span>
+          <span>AI Predicted Boundary <span class="pending-tag">(next)</span></span>
         </span>
         <span class="switch">
-          <input type="checkbox" id="toggle-ai" checked />
+          <input type="checkbox" id="toggle-ai" disabled />
           <span class="slider"></span>
         </span>
       </label>
 
-      <label class="layer-row">
+      <label class="layer-row pending">
         <span class="layer-info">
           <span class="swatch swatch-glacier"></span>
-          <span>Glacier Outlines (RGI v7)</span>
+          <span>Glacier Outlines RGI v7 <span class="pending-tag">(next)</span></span>
         </span>
         <span class="switch">
-          <input type="checkbox" id="toggle-glaciers" checked />
+          <input type="checkbox" id="toggle-glaciers" disabled />
           <span class="slider"></span>
         </span>
       </label>
@@ -373,7 +376,7 @@
 
     <div class="coords-bar">
       <div>EPSG:4326</div>
-      <span id="coords">34.1600°N, 75.3100°E</span>
+      <span id="coords">34.1500°N, 74.9500°E</span>
     </div>
 
     <div class="citation">
@@ -387,10 +390,10 @@
   <script>
     const map = new maplibregl.Map({
       container: 'map',
-      center: [75.312, 34.160], // Centered on your test lake & glacier
-      zoom: 12.2,
-      pitch: 55,
-      bearing: 20,
+      center: [74.95, 34.15], // Wide view across the Kashmir Himalaya lake belt
+      zoom: 9.2,
+      pitch: 52,
+      bearing: 15,
       maxPitch: 85,
       style: {
         version: 8,
@@ -440,140 +443,210 @@
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 
-    // Load your GeoJSON layers once the 3D terrain finishes initializing
-    map.on('load', () => {
-      map.addSource('sample-lakes', {
-        type: 'geojson',
-        data: './data/sample_lakes.geojson'
-      });
+    // Filter expressions for High/Very High vs Low/Medium GLOF susceptibility
+    const isHighRiskExpr = [
+      'match',
+      ['downcase', ['to-string', ['get', 'sus_class']]],
+      ['high', 'very high'],
+      true,
+      false
+    ];
+    const isStandardExpr = ['!', isHighRiskExpr];
 
-      // 1. Glacier Outlines (RGI v7) — #E2E8F0 at 25% opacity
-      map.addLayer({
-        id: 'glaciers-rgi-fill',
-        type: 'fill',
-        source: 'sample-lakes',
-        filter: ['==', ['get', 'layer_type'], 'glacier_rgi'],
-        paint: {
-          'fill-color': '#E2E8F0',
-          'fill-opacity': 0.25
-        }
-      });
-      map.addLayer({
-        id: 'glaciers-rgi-line',
-        type: 'line',
-        source: 'sample-lakes',
-        filter: ['==', ['get', 'layer_type'], 'glacier_rgi'],
-        paint: {
-          'line-color': '#E2E8F0',
-          'line-opacity': 0.55,
-          'line-width': 1.2
-        }
-      });
+    let activePopup = null;
 
-      // 2. 1992–2024 Expansion / High Risk — #FF2A85 (Electric Coral)
-      map.addLayer({
-        id: 'lakes-2024-fill',
-        type: 'fill',
-        source: 'sample-lakes',
-        filter: ['==', ['get', 'layer_type'], '2024_expansion'],
-        paint: {
-          'fill-color': '#FF2A85',
-          'fill-opacity': 0.65
-        }
-      });
-      map.addLayer({
-        id: 'lakes-2024-line',
-        type: 'line',
-        source: 'sample-lakes',
-        filter: ['==', ['get', 'layer_type'], '2024_expansion'],
-        paint: {
-          'line-color': '#FF2A85',
-          'line-width': 2
-        }
-      });
+    function formatNum(val, suffix = '') {
+      if (val === null || val === undefined || val === '') return 'N/A';
+      const n = Number(val);
+      return Number.isFinite(n) ? `${n.toFixed(2)}${suffix}` : 'N/A';
+    }
 
-      // 3. 1992 Baseline Lakes — #38BDF8 (Ice Cyan) sitting inside the coral rim
-      map.addLayer({
-        id: 'lakes-1992-fill',
-        type: 'fill',
-        source: 'sample-lakes',
-        filter: ['==', ['get', 'layer_type'], '1992_baseline'],
-        paint: {
-          'fill-color': '#38BDF8',
-          'fill-opacity': 0.85
-        }
-      });
-      map.addLayer({
-        id: 'lakes-1992-line',
-        type: 'line',
-        source: 'sample-lakes',
-        filter: ['==', ['get', 'layer_type'], '1992_baseline'],
-        paint: {
-          'line-color': '#BAE6FD',
-          'line-width': 1.5
-        }
-      });
+    function openLakePopup(props, lngLat) {
+      if (activePopup) activePopup.remove();
 
-      // 4. AI Model Predicted Boundary — #FACC15 (Solar Gold) dashed overlay
-      map.addLayer({
-        id: 'ai-predicted-line',
-        type: 'line',
-        source: 'sample-lakes',
-        filter: ['==', ['get', 'layer_type'], 'ai_predicted'],
-        paint: {
-          'line-color': '#FACC15',
-          'line-width': 2.5,
-          'line-dasharray': [3, 2]
-        }
-      });
+      const chg = Number(props.perc_chang);
+      const hasChg = props.perc_chang !== null && props.perc_chang !== '' && Number.isFinite(chg);
+      const chgStr = hasChg ? `${chg > 0 ? '+' : ''}${chg.toFixed(1)}%` : 'N/A';
 
-      // Clickable Research Pop-up on Lake Polygons
-      const clickableLayers = ['lakes-2024-fill', 'lakes-1992-fill'];
-      clickableLayers.forEach((layerId) => {
-        map.on('mouseenter', layerId, () => {
-          map.getCanvas().style.cursor = 'pointer';
+      const susText = String(props.sus_class || 'N/A').toUpperCase();
+      const isHigh = susText === 'HIGH' || susText === 'VERY HIGH';
+      const susScore = formatNum(props.glof_sus);
+
+      activePopup = new maplibregl.Popup({ offset: 12 })
+        .setLngLat(lngLat)
+        .setHTML(`
+          <div class="popup-id">${props.lake_id || 'ID'} · ${props.Watershed || 'Kashmir'} Basin</div>
+          <div class="popup-name">${props.Name || 'Unnamed Lake'}</div>
+          <div class="popup-type">${props.type_label || props.Type || 'Glacial Lake'}</div>
+          <div class="popup-grid">
+            <div>
+              <div class="popup-metric-label">1992 Area</div>
+              <div class="popup-metric-val val-cyan">${formatNum(props.area_1992, ' ha')}</div>
+            </div>
+            <div>
+              <div class="popup-metric-label">2024 Area</div>
+              <div class="popup-metric-val">${formatNum(props.area_2024, ' ha')}</div>
+            </div>
+            <div>
+              <div class="popup-metric-label">Area Change</div>
+              <div class="popup-metric-val ${hasChg && chg > 5 ? 'val-coral' : ''}">${chgStr}</div>
+            </div>
+            <div>
+              <div class="popup-metric-label">GLOF Risk (${susScore})</div>
+              <div class="popup-metric-val ${isHigh ? 'val-coral' : 'val-cyan'}">${susText}</div>
+            </div>
+          </div>
+        `)
+        .addTo(map);
+    }
+
+    map.on('load', async () => {
+      try {
+        const response = await fetch('./data/kashmir_lakes_master_web.geojson');
+        if (!response.ok) throw new Error('File not found: data/kashmir_lakes_master_web.geojson');
+        const lakeData = await response.json();
+
+        // Update live KPI cards from your real dataset
+        const totalLakes = lakeData.features.length;
+        const highRiskCount = lakeData.features.filter((f) => {
+          const cls = String(f.properties.sus_class || '').toLowerCase();
+          return cls === 'high' || cls === 'very high';
+        }).length;
+
+        document.getElementById('kpi-total').textContent = totalLakes;
+        document.getElementById('kpi-highrisk').textContent = highRiskCount;
+
+        // Build glowing regional markers from xcoord & ycoord
+        const centroidPoints = {
+          type: 'FeatureCollection',
+          features: lakeData.features
+            .filter((f) => Number.isFinite(Number(f.properties.xcoord)) && Number.isFinite(Number(f.properties.ycoord)))
+            .map((f) => ({
+              type: 'Feature',
+              properties: f.properties,
+              geometry: {
+                type: 'Point',
+                coordinates: [Number(f.properties.xcoord), Number(f.properties.ycoord)]
+              }
+            }))
+        };
+
+        map.addSource('kashmir-lakes', { type: 'geojson', data: lakeData });
+        map.addSource('kashmir-centroids', { type: 'geojson', data: centroidPoints });
+
+        // --- LOW / MEDIUM RISK LAKES: Ice Cyan (#38BDF8) ---
+        map.addLayer({
+          id: 'lakes-standard-fill',
+          type: 'fill',
+          source: 'kashmir-lakes',
+          filter: isStandardExpr,
+          paint: { 'fill-color': '#38BDF8', 'fill-opacity': 0.78 }
         });
-        map.on('mouseleave', layerId, () => {
-          map.getCanvas().style.cursor = '';
+        map.addLayer({
+          id: 'lakes-standard-line',
+          type: 'line',
+          source: 'kashmir-lakes',
+          filter: isStandardExpr,
+          paint: { 'line-color': '#BAE6FD', 'line-width': 1.4 }
         });
-        map.on('click', layerId, (e) => {
-          const p = e.features[0].properties;
-          new maplibregl.Popup({ offset: 12 })
-            .setLngLat(e.lngLat)
-            .setHTML(`
-              <div class="popup-id">ID: ${p.lake_id} · ${p.elevation_m} m</div>
-              <div class="popup-name">${p.lake_name}</div>
-              <div class="popup-type">${p.lake_type}</div>
-              <div class="popup-grid">
-                <div>
-                  <div class="popup-metric-label">1992 Area</div>
-                  <div class="popup-metric-val val-cyan">${p.area_1992_km2} km²</div>
-                </div>
-                <div>
-                  <div class="popup-metric-label">2024 Area</div>
-                  <div class="popup-metric-val">${p.area_2024_km2} km²</div>
-                </div>
-                <div>
-                  <div class="popup-metric-label">Expansion</div>
-                  <div class="popup-metric-val val-coral">${p.change_pct}</div>
-                </div>
-                <div>
-                  <div class="popup-metric-label">GLOF Risk</div>
-                  <div class="popup-metric-val val-coral">${p.glof_risk}</div>
-                </div>
-              </div>
-            `)
-            .addTo(map);
+        map.addLayer({
+          id: 'lakes-standard-dots',
+          type: 'circle',
+          source: 'kashmir-centroids',
+          filter: isStandardExpr,
+          paint: {
+            'circle-color': '#38BDF8',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 3.5, 11.5, 5, 13, 0],
+            'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.85, 13, 0],
+            'circle-stroke-color': '#0B0F19',
+            'circle-stroke-width': 1
+          }
         });
-      });
+
+        // --- HIGH / VERY HIGH RISK LAKES: Electric Coral (#FF2A85) ---
+        map.addLayer({
+          id: 'lakes-highrisk-fill',
+          type: 'fill',
+          source: 'kashmir-lakes',
+          filter: isHighRiskExpr,
+          paint: { 'fill-color': '#FF2A85', 'fill-opacity': 0.82 }
+        });
+        map.addLayer({
+          id: 'lakes-highrisk-line',
+          type: 'line',
+          source: 'kashmir-lakes',
+          filter: isHighRiskExpr,
+          paint: { 'line-color': '#FF80B5', 'line-width': 2 }
+        });
+        map.addLayer({
+          id: 'lakes-highrisk-glow',
+          type: 'circle',
+          source: 'kashmir-centroids',
+          filter: isHighRiskExpr,
+          paint: {
+            'circle-color': '#FF2A85',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 9, 11.5, 12, 13, 0],
+            'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.28, 13, 0],
+            'circle-blur': 0.8
+          }
+        });
+        map.addLayer({
+          id: 'lakes-highrisk-dots',
+          type: 'circle',
+          source: 'kashmir-centroids',
+          filter: isHighRiskExpr,
+          paint: {
+            'circle-color': '#FF2A85',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 4.5, 11.5, 6, 13, 0],
+            'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.95, 13, 0],
+            'circle-stroke-color': '#FFFFFF',
+            'circle-stroke-width': 1.2
+          }
+        });
+
+        const interactiveLayers = [
+          'lakes-highrisk-dots',
+          'lakes-standard-dots',
+          'lakes-highrisk-fill',
+          'lakes-standard-fill'
+        ];
+
+        // Change cursor to pointer when hovering any lake
+        map.on('mousemove', (e) => {
+          const hits = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
+          map.getCanvas().style.cursor = hits.length ? 'pointer' : '';
+        });
+
+        // Single unified click handler (prevents double pop-ups)
+        map.on('click', (e) => {
+          const hits = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
+          if (!hits.length) return;
+
+          const feat = hits[0];
+          const p = feat.properties;
+          const targetLng = Number(p.xcoord);
+          const targetLat = Number(p.ycoord);
+          const popupCoords = (Number.isFinite(targetLng) && Number.isFinite(targetLat))
+            ? [targetLng, targetLat]
+            : e.lngLat;
+
+          if (map.getZoom() < 12.5 && Array.isArray(popupCoords)) {
+            map.flyTo({ center: popupCoords, zoom: 13.5, pitch: 58, speed: 1.2 });
+          }
+
+          openLakePopup(p, popupCoords);
+        });
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('kpi-total').textContent = 'ERR';
+      }
     });
 
     // Live EPSG:4326 cursor coordinates
     const coordsEl = document.getElementById('coords');
     map.on('mousemove', (e) => {
-      const lat = e.lngLat.lat.toFixed(4);
-      const lng = e.lngLat.lng.toFixed(4);
-      coordsEl.textContent = `${lat}°N, ${lng}°E`;
+      coordsEl.textContent = `${e.lngLat.lat.toFixed(4)}°N, ${e.lngLat.lng.toFixed(4)}°E`;
     });
 
     // Toggle 3D Terrain
@@ -581,7 +654,7 @@
       map.setTerrain(e.target.checked ? { source: 'terrainSource', exaggeration: 1.5 } : null);
     });
 
-    // Toggle GeoJSON Data Layers
+    // Toggle Real Lake Layers
     function bindLayerToggle(checkboxId, layerIds) {
       document.getElementById(checkboxId).addEventListener('change', (e) => {
         const visibility = e.target.checked ? 'visible' : 'none';
@@ -593,10 +666,8 @@
       });
     }
 
-    bindLayerToggle('toggle-baseline', ['lakes-1992-fill', 'lakes-1992-line']);
-    bindLayerToggle('toggle-expansion', ['lakes-2024-fill', 'lakes-2024-line']);
-    bindLayerToggle('toggle-ai', ['ai-predicted-line']);
-    bindLayerToggle('toggle-glaciers', ['glaciers-rgi-fill', 'glaciers-rgi-line']);
+    bindLayerToggle('toggle-highrisk', ['lakes-highrisk-fill', 'lakes-highrisk-line', 'lakes-highrisk-glow', 'lakes-highrisk-dots']);
+    bindLayerToggle('toggle-standard', ['lakes-standard-fill', 'lakes-standard-line', 'lakes-standard-dots']);
   </script>
 </body>
 </html>
