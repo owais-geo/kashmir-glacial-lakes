@@ -14,10 +14,13 @@
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
+  <!-- Free Chart.js library for live GLOF analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <style>
     :root {
       --bg-obsidian: #0B0F19;
-      --panel-bg: rgba(11, 15, 25, 0.82);
+      --panel-bg: rgba(11, 15, 25, 0.84);
       --panel-border: rgba(226, 232, 240, 0.14);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
@@ -52,7 +55,7 @@
       position: absolute;
       top: 20px;
       left: 20px;
-      width: 332px;
+      width: 336px;
       max-height: calc(100vh - 40px);
       overflow-y: auto;
       padding: 20px;
@@ -64,6 +67,11 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       z-index: 10;
     }
+
+    /* Subtle dark scrollbar for smaller screens */
+    .panel::-webkit-scrollbar { width: 5px; }
+    .panel::-webkit-scrollbar-track { background: transparent; }
+    .panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
 
     .eyebrow {
       font-family: 'JetBrains Mono', monospace;
@@ -123,15 +131,44 @@
       letter-spacing: 0.06em;
     }
 
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(226, 232, 240, 0.1);
+    }
+
     .section-title {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--text-muted);
-      margin: 0 0 10px 0;
-      padding-top: 14px;
-      border-top: 1px solid rgba(226, 232, 240, 0.1);
+      margin: 0;
+    }
+
+    .scope-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      color: var(--cyan-1992);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Chart.js Container */
+    .chart-box {
+      position: relative;
+      height: 138px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(226, 232, 240, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px 6px 8px;
+      margin-bottom: 16px;
     }
 
     /* Basin Fly-To Button Grid */
@@ -178,9 +215,7 @@
       margin-left: 6px;
     }
 
-    .basin-btn.active .basin-count {
-      color: var(--cyan-1992);
-    }
+    .basin-btn.active .basin-count { color: var(--cyan-1992); }
 
     .layer-list {
       display: flex;
@@ -351,7 +386,7 @@
   <aside class="panel">
     <div class="eyebrow">Kashmir Himalaya · 1992–2024</div>
     <h1 class="title">Glacial Lake Dynamics &amp; GLOF Monitor</h1>
-    <p class="subtitle">Jump to a watershed below or click any glowing lake to inspect 32-year change.</p>
+    <p class="subtitle">Select a basin to fly in and filter live metrics, or click any glowing lake.</p>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -365,10 +400,23 @@
     </div>
 
     <!-- Step 8: 3D Basin Fly-To Camera Buttons -->
-    <div class="section-title">Fly to Basin</div>
+    <div class="section-header">
+      <div class="section-title">Fly to Basin</div>
+    </div>
     <div class="basin-grid" id="basin-buttons"></div>
 
-    <div class="section-title">Map Layers</div>
+    <!-- Step 9: Live Chart.js GLOF Susceptibility Breakdown -->
+    <div class="section-header">
+      <div class="section-title">GLOF Susceptibility</div>
+      <span class="scope-pill" id="chart-scope">All Kashmir</span>
+    </div>
+    <div class="chart-box">
+      <canvas id="risk-chart"></canvas>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Map Layers</div>
+    </div>
     <div class="layer-list">
       <label class="layer-row">
         <span class="layer-info">
@@ -512,11 +560,109 @@
     const isStandardExpr = ['!', isHighRiskExpr];
 
     let activePopup = null;
+    let riskChart = null;
 
     function formatNum(val, suffix = '') {
       if (val === null || val === undefined || val === '') return 'N/A';
       const n = Number(val);
       return Number.isFinite(n) ? `${n.toFixed(2)}${suffix}` : 'N/A';
+    }
+
+    // Count lakes across the 5 GLOF susceptibility tiers & update KPIs + Chart.js
+    function updateDashboardMetrics(featuresSubset, scopeLabel) {
+      const counts = {
+        'very high': 0,
+        'high': 0,
+        'medium': 0,
+        'low': 0,
+        'very low': 0
+      };
+
+      featuresSubset.forEach((f) => {
+        const cls = String((f.properties && f.properties.sus_class) || '').toLowerCase().trim();
+        if (Object.prototype.hasOwnProperty.call(counts, cls)) {
+          counts[cls] += 1;
+        }
+      });
+
+      const highTotal = counts['very high'] + counts['high'];
+      document.getElementById('kpi-total').textContent = featuresSubset.length;
+      document.getElementById('kpi-highrisk').textContent = highTotal;
+      document.getElementById('chart-scope').textContent = scopeLabel;
+
+      const dataValues = [
+        counts['very high'],
+        counts['high'],
+        counts['medium'],
+        counts['low'],
+        counts['very low']
+      ];
+
+      if (riskChart) {
+        riskChart.data.datasets[0].data = dataValues;
+        riskChart.update();
+        return;
+      }
+
+      const ctx = document.getElementById('risk-chart').getContext('2d');
+      riskChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Very High', 'High', 'Medium', 'Low', 'Very Low'],
+          datasets: [{
+            data: dataValues,
+            backgroundColor: [
+              '#FF2A85',                  // Very High: Electric Coral
+              'rgba(255, 42, 133, 0.58)', // High: Coral Soft
+              '#38BDF8',                  // Medium: Ice Cyan
+              'rgba(56, 189, 248, 0.52)', // Low: Cyan Soft
+              'rgba(148, 163, 184, 0.35)' // Very Low: Muted Slate
+            ],
+            borderRadius: 4,
+            barThickness: 12
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(11, 15, 25, 0.95)',
+              borderColor: 'rgba(226, 232, 240, 0.2)',
+              borderWidth: 1,
+              titleFont: { family: 'Space Grotesk', size: 12 },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              displayColors: false,
+              callbacks: {
+                label: (item) => `${item.raw} lakes`
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: 'rgba(226, 232, 240, 0.06)' },
+              border: { display: false },
+              ticks: {
+                color: '#64748B',
+                precision: 0,
+                maxTicksLimit: 5,
+                font: { family: 'JetBrains Mono', size: 10 }
+              }
+            },
+            y: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: '#CBD5E1',
+                font: { family: 'JetBrains Mono', size: 10 }
+              }
+            }
+          }
+        }
+      });
     }
 
     function openLakePopup(props, lngLat) {
@@ -558,14 +704,12 @@
         .addTo(map);
     }
 
-    // Build dynamic Basin Fly-To camera buttons from your real GeoJSON
-    function buildBasinButtons(features) {
+    function buildBasinButtons(allFeatures) {
       const container = document.getElementById('basin-buttons');
       container.innerHTML = '';
 
-      // Group lakes by Watershed and track bounds + counts
       const basins = {};
-      features.forEach((f) => {
+      allFeatures.forEach((f) => {
         const p = f.properties || {};
         const name = String(p.Watershed || '').trim();
         const lng = Number(p.xcoord);
@@ -573,16 +717,16 @@
         if (!name || !Number.isFinite(lng) || !Number.isFinite(lat)) return;
 
         if (!basins[name]) {
-          basins[name] = { name, count: 0, highRisk: 0, coords: [] };
+          basins[name] = { name, count: 0, highRisk: 0, coords: [], features: [] };
         }
         basins[name].count += 1;
         basins[name].coords.push([lng, lat]);
+        basins[name].features.push(f);
 
         const cls = String(p.sus_class || '').toLowerCase();
         if (cls === 'high' || cls === 'very high') basins[name].highRisk += 1;
       });
 
-      // Pick top 5 basins by High/Very High risk first, then total lake count
       const topBasins = Object.values(basins)
         .sort((a, b) => (b.highRisk - a.highRisk) || (b.count - a.count))
         .slice(0, 5);
@@ -600,17 +744,18 @@
       resetLabel.textContent = 'All Kashmir';
       const resetCount = document.createElement('span');
       resetCount.className = 'basin-count';
-      resetCount.textContent = features.length;
+      resetCount.textContent = allFeatures.length;
       resetBtn.append(resetLabel, resetCount);
 
       resetBtn.addEventListener('click', () => {
         setActiveButton(resetBtn);
         if (activePopup) activePopup.remove();
+        updateDashboardMetrics(allFeatures, 'All Kashmir');
         map.flyTo({ ...INITIAL_VIEW, duration: 1600 });
       });
       container.appendChild(resetBtn);
 
-      // 2. Top 5 Watershed Fly-To Buttons
+      // 2. Top 5 Watershed Fly-To Buttons (also filter live chart & KPIs)
       topBasins.forEach((basin) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -625,6 +770,7 @@
         btn.addEventListener('click', () => {
           setActiveButton(btn);
           if (activePopup) activePopup.remove();
+          updateDashboardMetrics(basin.features, `${basin.name} Basin`);
 
           if (basin.coords.length === 1) {
             map.flyTo({
@@ -639,7 +785,7 @@
 
           const bounds = new maplibregl.LngLatBounds();
           basin.coords.forEach((c) => bounds.extend(c));
-          const leftPad = window.innerWidth > 768 ? 360 : 40;
+          const leftPad = window.innerWidth > 768 ? 364 : 40;
 
           map.fitBounds(bounds, {
             padding: { top: 70, bottom: 70, left: leftPad, right: 70 },
@@ -660,19 +806,10 @@
         if (!response.ok) throw new Error('File not found: data/kashmir_lakes_master_web.geojson');
         const lakeData = await response.json();
 
-        const totalLakes = lakeData.features.length;
-        const highRiskCount = lakeData.features.filter((f) => {
-          const cls = String(f.properties.sus_class || '').toLowerCase();
-          return cls === 'high' || cls === 'very high';
-        }).length;
-
-        document.getElementById('kpi-total').textContent = totalLakes;
-        document.getElementById('kpi-highrisk').textContent = highRiskCount;
-
-        // Build Basin Fly-To buttons
+        // Populate initial KPIs, Chart.js graph, and Basin Fly-To buttons
+        updateDashboardMetrics(lakeData.features, 'All Kashmir');
         buildBasinButtons(lakeData.features);
 
-        // Build glowing regional markers from xcoord & ycoord
         const centroidPoints = {
           type: 'FeatureCollection',
           features: lakeData.features
