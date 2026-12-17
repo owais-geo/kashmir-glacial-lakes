@@ -4,25 +4,91 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kashmir Himalaya Glacial Lakes | 1992–2024</title>
+
+  <!-- Free MapLibre GL JS library for 3D maps -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
   <style>
-    body {
+    html, body {
       margin: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       background-color: #0B0F19;
-      color: #E2E8F0;
-      font-family: system-ui, -apple-system, sans-serif;
-      text-align: center;
+      overflow: hidden;
     }
-    h1 { margin: 0 0 10px 0; font-size: 1.5rem; letter-spacing: 0.03em; }
-    p { margin: 0; color: #38BDF8; font-family: monospace; font-size: 0.9rem; }
+    #map {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
-  <h1>Kashmir Himalaya Glacial Lakes (1992–2024)</h1>
-  <p>STATUS: GITHUB PAGES LIVE // READY FOR 3D TERRAIN</p>
+  <div id="map"></div>
+
+  <script>
+    const map = new maplibregl.Map({
+      container: 'map',
+      center: [75.3, 34.15], // Kashmir Himalaya [Longitude, Latitude]
+      zoom: 10.5,
+      pitch: 55,             // Tilted 3D mountain view
+      bearing: 20,
+      maxPitch: 85,
+      style: {
+        version: 8,
+        sources: {
+          // Free AWS Terrarium elevation tiles (no API key needed)
+          terrainSource: {
+            type: 'raster-dem',
+            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+            encoding: 'terrarium',
+            tileSize: 256,
+            maxzoom: 15,
+            attribution: 'Terrain: AWS Open Data / Mapzen'
+          },
+          // Separate copy for smooth hillshade lighting
+          hillshadeSource: {
+            type: 'raster-dem',
+            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+            encoding: 'terrarium',
+            tileSize: 256,
+            maxzoom: 15
+          }
+        },
+        layers: [
+          {
+            id: 'obsidian-background',
+            type: 'background',
+            paint: {
+              'background-color': '#0B0F19'
+            }
+          },
+          {
+            id: 'kashmir-hillshade',
+            type: 'hillshade',
+            source: 'hillshadeSource',
+            paint: {
+              'hillshade-shadow-color': '#04060C',
+              'hillshade-highlight-color': '#64748B',
+              'hillshade-accent-color': '#1E293B',
+              'hillshade-exaggeration': 0.9,
+              'hillshade-illumination-direction': 315
+            }
+          }
+        ],
+        terrain: {
+          source: 'terrainSource',
+          exaggeration: 1.5
+        }
+      }
+    });
+
+    // Add zoom, compass/tilt, and metric scale controls
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+  </script>
 </body>
 </html>
