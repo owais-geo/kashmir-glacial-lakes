@@ -1,6 +1,6 @@
 # AI-Based Glacial Lake Detection, Monitoring & Change Analysis in the Kashmir Himalaya
 
-**Live 3D Interactive Atlas:** `https://owais-geo.github.io/kashmir-glacial-lakes/`
+**Live 3D Interactive Atlas:** [Launch the Kashmir Himalaya 3D Cryosphere Atlas](https://owais-geo.github.io/kashmir-glacial-lakes/)
 
 A collaborative GeoAI cryosphere research project combining **10 m multi-sensor satellite fusion (Sentinel-2 + Sentinel-1 SAR + Copernicus GLO-30 DEM)**, **strict 5-fold watershed Spatial Cross-Validation**, **automated 2019–2026 annual monitoring**, **GlabTop subglacial overdeepening physics**, **editorial 300-DPI cartography**, and a **keyless 3D MapLibre GL JS research dashboard**.
 
@@ -9,7 +9,7 @@ A collaborative GeoAI cryosphere research project combining **10 m multi-sensor 
 ## Reference Data & Acknowledgement
 All manually delineated glacial lake boundaries (155 lakes mapped at 1:10,000 scale across 1992–2024) and 10-factor GLOF susceptibility records are used and full attribution to **Dr. Irfan Rashid** (Head, Department of Geoinformatics, University of Kashmir) and S. D. R. Kashani:
 
-> Rashid, I., & Kashani, S. D. R. (2025/2026). *Glacial lake dynamics (1992–2024) and GLOF susceptibility in the Kashmir Himalaya*. Zenodo Dataset: https://doi.org/10.5281/zenodo.15051825
+> Rashid, I., & Kashani, S. D. R. (2025/2026). *Glacial lake dynamics (1992–2024) and GLOF susceptibility in the Kashmir Himalaya*. Zenodo Dataset: [https://doi.org/10.5281/zenodo.15051825](https://doi.org/10.5281/zenodo.15051825)
 
 ---
 
@@ -57,6 +57,7 @@ Running the 5-fold U-Net++ ensemble across annual July–October composites show
 
 ### 3D Cirque Dioramas (Nund Kol & Gangabal · Katar Nag)
 ![Nund Kol 3D Cirque](figures/hero_3d_KH003_nundkol_sind.png)
+![Katar Nag 3D Cirque](figures/hero_3d_KH049_katar_nag.png)
 
 ## Repository Structure
 
@@ -65,4 +66,3 @@ Running the 5-fold U-Net++ ensemble across annual July–October composites show
     data/               # Validated GeoJSONs, 2019–2026 shorelines, physics & metrics JSON
     posters/            # 4 GeoAI & validation posters (300 DPI)
     figures/            # 650 m lake fingerprints poster + 4 fixed 3D basin dioramas
-    notebooks/          # Reproducible Google Colab workflows
