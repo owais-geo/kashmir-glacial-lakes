@@ -1,0 +1,7 @@
+lake_id,Name,Watershed,lake_elev_m,area_2024_ha,glacier_area_6km_ha,max_ice_thick_m,gentle_tongue_lt12deg_ha,overdeepening_area_ha,overdeepening_max_depth_m,potential_future_vol_Mm3
+KH_049,Katar Nag,Lidder,3833.0,8.92,896.9,200.0,257.9,100.26,193.1,53.082
+KH_149,Chirsar,Vishav,3632.0,3.07,771.8,175.4,199.4,102.51,139.2,41.52
+KH_151,Bramsar,Vishav,3717.0,4.7,839.8,175.4,198.6,102.87,139.2,42.592
+KH_133,Kundsar PGL,Arin,4172.0,2.73,690.2,200.0,75.5,43.47,104.4,12.733
+KH_047,Chiamar Sar,Arin,3738.0,13.62,122.8,182.2,5.8,1.17,14.7,0.094
+KH_073,Harnag Lake,Sind,4276.0,19.6,1000.0,200.0,187.3,56.7,63.4,10.834

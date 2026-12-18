@@ -1,0 +1,166 @@
+{
+  "project": "AI-Based Glacial Lake Detection, Monitoring and Change Analysis in the Kashmir Himalaya",
+  "reference_data": "Rashid & Kashani (2025/2026), Dept. of Geoinformatics, University of Kashmir (DOI: 10.5281/zenodo.15051825)",
+  "champion_model": "U-Net++ (ResNet34, 10-Band Sentinel-2 + SAR + DEM)",
+  "validation_protocol": "Strict 5-Fold Watershed Spatial Cross-Validation",
+  "summary_kpis": {
+    "total_lakes": 155,
+    "lakes_detected_iou30": 141,
+    "detection_rate_pct": 91.0,
+    "champion_oof_iou": 0.8703,
+    "champion_f1_dice": 0.9307,
+    "area_r2": 0.9966,
+    "total_manual_area_ha": 1690.18,
+    "total_ai_area_ha": 1711.79
+  },
+  "leaderboard": [
+    {
+      "Model": "1C: Physics (NDWI + Slope + Filter)",
+      "OOF_IoU": 0.8217,
+      "Fold_IoU_Mean": 0.8139,
+      "Fold_IoU_Std": 0.0428,
+      "F1_Dice": 0.9021,
+      "Precision": 0.9429,
+      "Recall": 0.8647,
+      "HardNeg_FP_Pixels": 8821,
+      "HardNeg_Chips_Triggered": "13/50"
+    },
+    {
+      "Model": "2B: LightGBM (10 Bands + Filter)",
+      "OOF_IoU": 0.8469,
+      "Fold_IoU_Mean": 0.8395,
+      "Fold_IoU_Std": 0.0456,
+      "F1_Dice": 0.9171,
+      "Precision": 0.9301,
+      "Recall": 0.9045,
+      "HardNeg_FP_Pixels": 9871,
+      "HardNeg_Chips_Triggered": "14/50"
+    },
+    {
+      "Model": "3A: U-Net++ (ResNet34, 10 Bands)",
+      "OOF_IoU": 0.8703,
+      "Fold_IoU_Mean": 0.8637,
+      "Fold_IoU_Std": 0.0557,
+      "F1_Dice": 0.9307,
+      "Precision": 0.9066,
+      "Recall": 0.9561,
+      "HardNeg_FP_Pixels": 9651,
+      "HardNeg_Chips_Triggered": "7/50"
+    },
+    {
+      "Model": "3B: U-Net++ + Size Filter (>=0.2 ha)",
+      "OOF_IoU": 0.8703,
+      "Fold_IoU_Mean": 0.8638,
+      "Fold_IoU_Std": 0.0559,
+      "F1_Dice": 0.9307,
+      "Precision": 0.9069,
+      "Recall": 0.9557,
+      "HardNeg_FP_Pixels": 9645,
+      "HardNeg_Chips_Triggered": "6/50"
+    },
+    {
+      "Model": "4A: SegFormer (MiT-B2, 10 Bands)",
+      "OOF_IoU": 0.8529,
+      "Fold_IoU_Mean": 0.8472,
+      "Fold_IoU_Std": 0.0448,
+      "F1_Dice": 0.9206,
+      "Precision": 0.9134,
+      "Recall": 0.9279,
+      "HardNeg_FP_Pixels": 8385,
+      "HardNeg_Chips_Triggered": "6/50"
+    },
+    {
+      "Model": "4B: SegFormer + Size Filter (>=0.2 ha)",
+      "OOF_IoU": 0.8531,
+      "Fold_IoU_Mean": 0.8475,
+      "Fold_IoU_Std": 0.0448,
+      "F1_Dice": 0.9207,
+      "Precision": 0.9141,
+      "Recall": 0.9274,
+      "HardNeg_FP_Pixels": 8351,
+      "HardNeg_Chips_Triggered": "5/50"
+    },
+    {
+      "Model": "5A: Ensemble (U-Net++ + SegFormer)",
+      "OOF_IoU": 0.8679,
+      "Fold_IoU_Mean": 0.862,
+      "Fold_IoU_Std": 0.0491,
+      "F1_Dice": 0.9293,
+      "Precision": 0.9146,
+      "Recall": 0.9444,
+      "HardNeg_FP_Pixels": 8958,
+      "HardNeg_Chips_Triggered": "7/50"
+    },
+    {
+      "Model": "5B: Ensemble + Size Filter (>=0.2 ha)",
+      "OOF_IoU": 0.8679,
+      "Fold_IoU_Mean": 0.8621,
+      "Fold_IoU_Std": 0.0491,
+      "F1_Dice": 0.9293,
+      "Precision": 0.915,
+      "Recall": 0.9441,
+      "HardNeg_FP_Pixels": 8939,
+      "HardNeg_Chips_Triggered": "6/50"
+    }
+  ],
+  "by_lake_type": [
+    {
+      "type_label": "Glacier-Origin (Distant)",
+      "Lakes": 132,
+      "Detected_Pct": 90.9,
+      "Median_IoU": 0.8587,
+      "Mean_IoU": 0.7582,
+      "Median_Abs_Area_Err_Pct": 8.6
+    },
+    {
+      "type_label": "Ice-Contact Proglacial",
+      "Lakes": 6,
+      "Detected_Pct": 100.0,
+      "Median_IoU": 0.8171,
+      "Mean_IoU": 0.7855,
+      "Median_Abs_Area_Err_Pct": 8.9
+    },
+    {
+      "type_label": "Non-Ice-Contact Proglacial",
+      "Lakes": 17,
+      "Detected_Pct": 88.2,
+      "Median_IoU": 0.7962,
+      "Mean_IoU": 0.703,
+      "Median_Abs_Area_Err_Pct": 12.6
+    }
+  ],
+  "by_size_class": [
+    {
+      "size_class": "Small (0.4-1 ha)",
+      "Lakes": 33,
+      "Detected_Pct": 69.7,
+      "Median_IoU": 0.6463,
+      "Mean_IoU": 0.4646,
+      "Median_Abs_Area_Err_Pct": 39.0
+    },
+    {
+      "size_class": "Medium-Small (1-5 ha)",
+      "Lakes": 57,
+      "Detected_Pct": 93.0,
+      "Median_IoU": 0.836,
+      "Mean_IoU": 0.7421,
+      "Median_Abs_Area_Err_Pct": 10.9
+    },
+    {
+      "size_class": "Medium-Large (5-20 ha)",
+      "Lakes": 46,
+      "Detected_Pct": 100.0,
+      "Median_IoU": 0.9066,
+      "Mean_IoU": 0.899,
+      "Median_Abs_Area_Err_Pct": 5.4
+    },
+    {
+      "size_class": "Large (>20 ha)",
+      "Lakes": 19,
+      "Detected_Pct": 100.0,
+      "Median_IoU": 0.9459,
+      "Mean_IoU": 0.9347,
+      "Median_Abs_Area_Err_Pct": 3.0
+    }
+  ]
+}

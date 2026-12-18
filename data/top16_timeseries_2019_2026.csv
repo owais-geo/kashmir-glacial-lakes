@@ -1,0 +1,129 @@
+lake_id,Name,Watershed,Type,year,ai_area_ha,valid_obs_pct,quality
+KH_018,Unnamed Lake,Sind,glacier origin,2019,4.28,100.0,ok
+KH_018,Unnamed Lake,Sind,glacier origin,2020,4.5,100.0,ok
+KH_018,Unnamed Lake,Sind,glacier origin,2021,4.8,100.0,ok
+KH_018,Unnamed Lake,Sind,glacier origin,2022,4.63,100.0,ok
+KH_018,Unnamed Lake,Sind,glacier origin,2023,4.83,100.0,ok
+KH_018,Unnamed Lake,Sind,glacier origin,2024,4.86,100.0,ok
+KH_018,Unnamed Lake,Sind,glacier origin,2025,4.56,100.0,ok
+KH_018,Unnamed Lake,Sind,glacier origin,2026,4.72,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2019,0.0,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2020,0.0,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2021,0.0,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2022,0.0,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2023,0.0,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2024,0.0,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2025,0.0,100.0,ok
+KH_095,Unnamed Lake,Sukhnag,glacier origin,2026,0.0,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2019,1.21,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2020,1.76,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2021,1.78,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2022,1.48,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2023,1.6,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2024,1.7,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2025,1.73,100.0,ok
+KH_008,Unnamed Lake,Sind,glacier origin,2026,1.49,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2019,0.78,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2020,2.1,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2021,2.02,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2022,2.01,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2023,2.01,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2024,2.18,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2025,0.0,100.0,ok
+KH_067,Nagaputan Sar,Kuthar,glacier origin,2026,2.09,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2019,0.97,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2020,1.78,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2021,1.51,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2022,1.35,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2023,1.83,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2024,1.66,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2025,1.41,100.0,ok
+KH_150,Unnamed Lake,Madhumati,glacier origin,2026,1.37,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2019,0.0,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2020,0.44,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2021,0.62,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2022,0.51,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2023,0.48,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2024,0.6,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2025,0.52,100.0,ok
+KH_112,Unnamed Lake,Rembiara,glacier origin,2026,0.49,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2019,0.66,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2020,0.84,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2021,0.91,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2022,0.88,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2023,0.77,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2024,0.86,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2025,0.68,100.0,ok
+KH_090,Unnamed Lake,Sukhnag,glacier origin,2026,0.76,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2019,73.34,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2020,74.53,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2021,74.74,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2022,74.34,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2023,74.1,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2024,74.66,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2025,74.42,100.0,ok
+KH_111,Bhag Sar,Rembiara,glacier origin,2026,73.86,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2019,6.71,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2020,9.23,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2021,8.89,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2022,8.89,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2023,9.01,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2024,9.55,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2025,9.05,100.0,ok
+KH_049,Katar Nag,Lidder,ic_pgl,2026,10.05,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2019,3.66,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2020,3.73,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2021,3.06,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2022,2.79,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2023,3.03,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2024,3.28,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2025,3.17,100.0,ok
+KH_149,Chirsar,Vishav,ic_pgl,2026,3.05,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2019,2.75,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2020,4.43,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2021,5.41,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2022,5.43,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2023,4.74,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2024,5.36,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2025,5.53,100.0,ok
+KH_151,Bramsar,Vishav,ic_pgl,2026,5.47,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2019,0.0,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2020,2.13,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2021,2.15,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2022,1.59,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2023,1.59,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2024,2.43,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2025,2.6,100.0,ok
+KH_133,Kundsar PGL,Arin,ic_pgl,2026,2.34,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2019,10.51,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2020,12.63,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2021,11.68,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2022,13.21,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2023,12.25,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2024,12.82,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2025,12.74,100.0,ok
+KH_047,Chiamar Sar,Arin,ic_pgl,2026,12.82,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2019,11.8,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2020,20.05,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2021,18.73,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2022,19.84,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2023,17.42,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2024,20.21,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2025,20.34,100.0,ok
+KH_073,Harnag Lake,Sind,ic_pgl,2026,19.89,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2019,166.8,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2020,167.3,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2021,167.88,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2022,167.97,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2023,167.28,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2024,167.97,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2025,167.73,100.0,ok
+KH_001,Gangabal Lake,Sind,nic_pgl,2026,167.77,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2019,39.0,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2020,39.43,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2021,39.6,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2022,39.45,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2023,39.18,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2024,39.71,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2025,39.31,100.0,ok
+KH_003,Nund Kol,Sind,nic_pgl,2026,39.41,100.0,ok

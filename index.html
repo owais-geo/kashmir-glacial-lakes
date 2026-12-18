@@ -3,696 +3,432 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kashmir Himalaya Glacial Lakes | 1992–2024</title>
-
-  <!-- Locked Editorial Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <title>Kashmir Himalaya Glacial Lakes · GeoAI Cryosphere Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-
-  <!-- Free MapLibre GL JS library -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-
-  <!-- Free Chart.js library for live GLOF analytics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-obsidian: #0B0F19;
-      --panel-bg: rgba(11, 15, 25, 0.85);
-      --panel-border: rgba(226, 232, 240, 0.14);
-      --text-main: #F8FAFC;
-      --text-muted: #94A3B8;
-      --cyan-1992: #38BDF8;
-      --coral-risk: #FF2A85;
-      --gold-ai: #FACC15;
-      --glacier-rgi: rgba(226, 232, 240, 0.25);
+      --bg: #0B0F19;
+      --panel: rgba(11, 15, 25, 0.86);
+      --card: rgba(17, 24, 39, 0.90);
+      --border: rgba(148, 163, 184, 0.20);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --cyan: #38BDF8;
+      --coral: #FF2A85;
+      --gold: #FACC15;
+      --violet: #C084FC;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow: hidden; }
+    #map { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background-color: var(--bg-obsidian);
-      color: var(--text-main);
-      font-family: 'Inter', system-ui, sans-serif;
-      overflow: hidden;
+    /* Frosted Glass Left Sidebar */
+    .sidebar {
+      position: absolute; top: 14px; left: 14px; bottom: 14px; width: 364px; z-index: 15;
+      background: var(--panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+      display: flex; flex-direction: column; gap: 11px; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.58);
+      transition: transform 0.25s ease, opacity 0.25s ease;
     }
+    .sidebar.collapsed { transform: translateX(-390px); opacity: 0; pointer-events: none; }
+    .sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
 
-    #map {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
+    .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: var(--cyan); text-transform: uppercase; }
+    h1 { font-family: 'Space Grotesk', sans-serif; font-size: 18.5px; line-height: 1.18; letter-spacing: -0.02em; margin-top: 3px; }
+    .subtitle { font-size: 11.2px; color: var(--muted); line-height: 1.4; margin-top: 4px; }
 
-    /* Floating Translucent Obsidian Panel */
-    .panel {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      width: 344px;
-      max-height: calc(100vh - 40px);
-      overflow-y: auto;
-      padding: 20px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      z-index: 10;
-    }
-
-    .panel::-webkit-scrollbar { width: 5px; }
-    .panel::-webkit-scrollbar-track { background: transparent; }
-    .panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
-
-    .eyebrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--cyan-1992);
-      margin-bottom: 6px;
-    }
-
-    .title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.3rem;
-      font-weight: 700;
-      line-height: 1.2;
-      margin: 0 0 6px 0;
-      letter-spacing: -0.01em;
-    }
-
-    .subtitle {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-      margin: 0 0 14px 0;
-    }
-
-    /* Step 17: Instant Search Bar */
-    .search-wrap {
-      position: relative;
-      margin-bottom: 14px;
-    }
-
+    /* Search Box */
+    .search-wrap { position: relative; }
     .search-input {
-      width: 100%;
-      padding: 9px 30px 9px 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(226, 232, 240, 0.15);
-      border-radius: 9px;
-      color: var(--text-main);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.8rem;
-      outline: none;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      width: 100%; background: rgba(15, 23, 42, 0.95); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px;
+      font-size: 12px; font-family: 'Inter', sans-serif; outline: none;
     }
-
-    .search-input::placeholder { color: #64748B; }
-
-    .search-input:focus {
-      border-color: var(--cyan-1992);
-      background: rgba(56, 189, 248, 0.06);
-    }
-
-    .search-clear {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1rem;
-      cursor: pointer;
-      display: none;
-      padding: 2px 5px;
-      line-height: 1;
-    }
-
-    .search-clear:hover { color: var(--text-main); }
-
+    .search-input:focus { border-color: var(--cyan); }
     .search-results {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      background: rgba(11, 15, 25, 0.97);
-      border: 1px solid rgba(226, 232, 240, 0.2);
-      border-radius: 10px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
-      max-height: 230px;
-      overflow-y: auto;
-      z-index: 30;
-      display: none;
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+      background: #0F172A; border: 1px solid var(--border); border-radius: 9px;
+      max-height: 210px; overflow-y: auto; display: none; box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     }
-
+    .search-results.open { display: block; }
     .search-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid rgba(226, 232, 240, 0.07);
-      color: var(--text-main);
-      text-align: left;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
+      padding: 8px 10px; font-size: 11.5px; cursor: pointer; border-bottom: 1px solid rgba(148,163,184,0.1);
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
-
     .search-item:last-child { border-bottom: none; }
-    .search-item:hover { background: rgba(56, 189, 248, 0.14); }
+    .search-item:hover { background: rgba(56, 189, 248, 0.15); }
+    .search-meta { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
 
-    .search-item-main {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+    .kpi-val { font-family: 'JetBrains Mono', monospace; font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .kpi-val.coral { color: var(--coral); }
+    .kpi-val.cyan { color: var(--cyan); }
+    .kpi-val.gold { color: var(--gold); }
+    .kpi-lbl { font-size: 9.5px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Card Sections */
+    .section { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; }
+    .sec-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center;
     }
 
-    .search-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
+    /* Filter Pills & Buttons */
+    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .filter-pill {
+      background: rgba(30, 41, 59, 0.85); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 9px; font-size: 10.5px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { color: var(--text); border-color: var(--cyan); }
+    .filter-pill.active { background: rgba(56, 189, 248, 0.20); color: var(--cyan); border-color: var(--cyan); font-weight: 600; }
+
+    .btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .pill-btn {
+      background: rgba(30, 41, 59, 0.85); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 8px; font-size: 10.8px; font-weight: 500; cursor: pointer;
+      transition: all 0.15s ease; text-align: left; display: flex; justify-content: space-between; align-items: center;
+    }
+    .pill-btn:hover, .pill-btn.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
+    .pill-btn.hot { border-color: rgba(255, 42, 133, 0.45); }
+    .pill-btn.hot:hover { border-color: var(--coral); background: rgba(255, 42, 133, 0.18); }
+    .pill-count { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted); }
+
+    /* Layer Toggles */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.6px; padding: 3.5px 0; cursor: pointer; }
+    .toggle-left { display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .swatch.dashed { border: 2px dashed var(--gold); background: transparent; border-radius: 2px; }
+    input[type="checkbox"] { accent-color: var(--cyan); width: 14px; height: 14px; cursor: pointer; }
+
+    .slider-wrap { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 4px; }
+    .yr-badge { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--violet); background: rgba(192,132,252,0.14); padding: 2px 7px; border-radius: 5px; }
+    input[type="range"] { width: 100%; accent-color: var(--violet); cursor: pointer; }
+
+    /* Chart Switch Tabs */
+    .tab-row { display: flex; gap: 5px; margin-bottom: 8px; }
+    .tab-btn {
+      flex: 1; background: rgba(30, 41, 59, 0.65); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border-color: var(--cyan); font-weight: 600; }
+
+    /* Top-Right Floating Controls */
+    .top-controls { position: absolute; top: 14px; right: 14px; z-index: 20; display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .ctrl-btn {
+      background: var(--panel); backdrop-filter: blur(12px); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.8px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover, .ctrl-btn.active { border-color: var(--cyan); color: var(--cyan); }
+    .ctrl-btn.poster-btn { border-color: rgba(255, 42, 133, 0.55); color: #FDA4AF; }
+    .ctrl-btn.poster-btn:hover { background: rgba(255, 42, 133, 0.18); color: white; }
+
+    /* Live Coordinate Readout */
+    .coords-pill {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
+      background: var(--panel); backdrop-filter: blur(10px); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; color: var(--muted); pointer-events: none; white-space: nowrap;
     }
 
-    .search-name {
-      font-size: 0.79rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    /* Right-Bottom Clicked Lake Inspector */
+    .inspector {
+      position: absolute; right: 14px; bottom: 14px; width: 332px; z-index: 18;
+      background: var(--panel); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; display: none; box-shadow: 0 20px 50px rgba(0,0,0,0.58);
     }
+    .inspector.open { display: block; }
+    .insp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .insp-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; }
+    .insp-sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--cyan); margin-top: 2px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; }
+    .close-btn:hover { color: white; }
+    .stat-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; }
+    .stat-k { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-v { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; margin-top: 2px; }
 
-    .search-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.66rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      flex-shrink: 0;
+    /* Unified 9-Visual Gallery Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.90); backdrop-filter: blur(8px);
+      z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px;
     }
-
-    .search-empty {
-      padding: 10px 12px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #0F172A; border: 1px solid var(--border); border-radius: 16px;
+      max-width: 1160px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 20px;
     }
-
-    /* KPI Cards */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .gallery-heading {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cyan);
+      text-transform: uppercase; letter-spacing: 0.1em; margin: 16px 0 10px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
+    .poster-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .poster-card { background: #0B0F19; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .poster-card img { width: 100%; border-radius: 6px; cursor: zoom-in; display: block; }
+    .poster-cap { font-family: 'JetBrains Mono', monospace; font-size: 10.8px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
 
-    .kpi-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(226, 232, 240, 0.1);
-      border-radius: 10px;
-      padding: 11px 12px;
+    .cite { font-size: 9.8px; color: var(--muted); line-height: 1.4; border-top: 1px solid var(--border); padding-top: 8px; }
+    .cite a { color: var(--cyan); text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .sidebar { width: calc(100% - 28px); top: 58px; bottom: 14px; }
+      .inspector { width: calc(100% - 28px); right: 14px; left: 14px; }
+      .coords-pill { display: none; }
+      .poster-grid { grid-template-columns: 1fr; }
     }
-
-    .kpi-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.25rem;
-      font-weight: 600;
-      line-height: 1.1;
-      margin-bottom: 4px;
-    }
-
-    .kpi-value.cyan { color: var(--cyan-1992); }
-    .kpi-value.coral { color: var(--coral-risk); }
-
-    .kpi-label {
-      font-size: 0.67rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 0 9px 0;
-      padding-top: 13px;
-      border-top: 1px solid rgba(226, 232, 240, 0.1);
-    }
-
-    .section-title {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.67rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-      margin: 0;
-    }
-
-    .scope-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      color: var(--cyan-1992);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 2px 7px;
-      border-radius: 999px;
-      max-width: 175px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Step 17: Lake-Type Filter Pills */
-    .type-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .type-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 9px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(226, 232, 240, 0.13);
-      border-radius: 999px;
-      color: var(--text-muted);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .type-pill:hover {
-      border-color: rgba(255, 42, 133, 0.5);
-      color: var(--text-main);
-    }
-
-    .type-pill.active {
-      background: rgba(255, 42, 133, 0.18);
-      border-color: var(--coral-risk);
-      color: #FFFFFF;
-    }
-
-    .type-pill-count {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      color: #64748B;
-    }
-
-    .type-pill.active .type-pill-count { color: #FF99C8; }
-
-    /* Basin Fly-To Button Grid */
-    .basin-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      margin-bottom: 14px;
-    }
-
-    .basin-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      padding: 8px 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(226, 232, 240, 0.12);
-      border-radius: 8px;
-      color: var(--text-main);
-      font-family: 'Inter', sans-serif;
-      font-size: 0.76rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-align: left;
-    }
-
-    .basin-btn:hover {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.45);
-    }
-
-    .basin-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--cyan-1992);
-      color: #FFFFFF;
-    }
-
-    .basin-count {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      margin-left: 6px;
-    }
-
-    .basin-btn.active .basin-count { color: var(--cyan-1992); }
-
-    /* Chart.js Container */
-    .chart-box {
-      position: relative;
-      height: 132px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(226, 232, 240, 0.08);
-      border-radius: 10px;
-      padding: 10px 12px 6px 8px;
-      margin-bottom: 14px;
-    }
-
-    .layer-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-bottom: 14px;
-    }
-
-    .layer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .layer-row.pending { opacity: 0.55; cursor: default; }
-
-    .layer-info {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .pending-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.62rem;
-      color: var(--text-muted);
-    }
-
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .swatch-cyan { background: var(--cyan-1992); box-shadow: 0 0 8px rgba(56, 189, 248, 0.65); }
-    .swatch-coral { background: var(--coral-risk); box-shadow: 0 0 8px rgba(255, 42, 133, 0.7); }
-    .swatch-gold { background: transparent; border: 2px solid var(--gold-ai); }
-    .swatch-glacier { background: var(--glacier-rgi); border: 1px solid rgba(226, 232, 240, 0.55); }
-    .swatch-terrain { background: #64748B; }
-
-    .switch {
-      position: relative;
-      width: 34px;
-      height: 18px;
-      flex-shrink: 0;
-    }
-
-    .switch input { opacity: 0; width: 0; height: 0; }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      background-color: rgba(148, 163, 184, 0.25);
-      border-radius: 999px;
-      transition: 0.2s ease;
-    }
-
-    .slider::before {
-      content: "";
-      position: absolute;
-      height: 12px;
-      width: 12px;
-      left: 3px;
-      bottom: 3px;
-      background-color: #E2E8F0;
-      border-radius: 50%;
-      transition: 0.2s ease;
-    }
-
-    .switch input:checked + .slider { background-color: rgba(56, 189, 248, 0.55); }
-    .switch input:checked + .slider::before { transform: translateX(16px); background-color: #FFFFFF; }
-
-    .coords-bar {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(226, 232, 240, 0.08);
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .coords-bar span { color: var(--text-main); }
-
-    .citation {
-      font-size: 0.68rem;
-      line-height: 1.45;
-      color: #64748B;
-      border-top: 1px solid rgba(226, 232, 240, 0.08);
-      padding-top: 10px;
-    }
-
-    /* Custom Obsidian Styling for MapLibre Pop-up Cards */
-    .maplibregl-popup-content {
-      background: rgba(11, 15, 25, 0.94);
-      backdrop-filter: blur(12px);
-      color: #F8FAFC;
-      border: 1px solid rgba(226, 232, 240, 0.2);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
-      font-family: 'Inter', sans-serif;
-      min-width: 245px;
-    }
-
-    .maplibregl-popup-tip { border-top-color: rgba(11, 15, 25, 0.94) !important; }
-    .maplibregl-popup-close-button { color: #94A3B8; font-size: 1.1rem; padding: 4px 8px; }
-
-    .popup-id {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--cyan-1992);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-    }
-
-    .popup-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin: 0 0 2px 0;
-    }
-
-    .popup-type {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .popup-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      border-top: 1px solid rgba(226, 232, 240, 0.12);
-      padding-top: 10px;
-    }
-
-    .popup-metric-label {
-      font-size: 0.64rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 2px;
-    }
-
-    .popup-metric-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .val-coral { color: var(--coral-risk); }
-    .val-cyan { color: var(--cyan-1992); }
   </style>
 </head>
 <body>
-  <!-- Floating Research Dashboard Panel -->
-  <aside class="panel">
-    <div class="eyebrow">Kashmir Himalaya · 1992–2024</div>
-    <h1 class="title">Glacial Lake Dynamics &amp; GLOF Monitor</h1>
-    <p class="subtitle">Search any lake by name or ID, filter by glacial type, or jump to a watershed.</p>
+  <div id="map"></div>
 
-    <!-- Step 17: Instant Lake Search -->
+  <!-- Top-Right Controls -->
+  <div class="top-controls">
+    <button id="btnPanel" class="ctrl-btn active">PANEL: OPEN</button>
+    <button id="btnBasemap" class="ctrl-btn active">BASEMAP: OBSIDIAN</button>
+    <button id="btn3D" class="ctrl-btn active">3D TERRAIN: ON</button>
+    <button id="btnPosters" class="ctrl-btn poster-btn">GALLERY (9 VISUALS)</button>
+  </div>
+
+  <!-- Live Coordinates Pill -->
+  <div class="coords-pill" id="coordsPill">EPSG:4326 · 34.0200° N, 75.0500° E</div>
+
+  <!-- Left Editorial Research Panel -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="eyebrow">Kashmir Himalaya · GeoAI Cryosphere Atlas</div>
+      <h1>Glacial Lake Detection, Monitoring &amp; GLOF Risk</h1>
+      <p class="subtitle">10 m Sentinel-2 + SAR + DEM deep learning (5-Fold Basin Spatial CV), 2019–2026 tracking &amp; GlabTop future bed physics.</p>
+    </div>
+
+    <!-- Instant Lake Search -->
     <div class="search-wrap">
-      <input
-        type="text"
-        id="lake-search"
-        class="search-input"
-        placeholder="Search lake, KH_ID, or basin (e.g. Katar Nag)..."
-        autocomplete="off"
-      />
-      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search">&times;</button>
-      <div id="search-results" class="search-results"></div>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search lake name, ID (KH_049), or watershed..." autocomplete="off" />
+      <div class="search-results" id="searchResults"></div>
     </div>
 
+    <!-- Live Synced KPIs -->
     <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-value cyan" id="kpi-total">...</div>
-        <div class="kpi-label">Filtered Lakes</div>
+      <div class="kpi"><div class="kpi-val cyan" id="kpiCount">155</div><div class="kpi-lbl">Visible Lakes</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiArea">1,690.2 ha</div><div class="kpi-lbl">2024 Surface Area</div></div>
+      <div class="kpi"><div class="kpi-val coral" id="kpiHigh">40</div><div class="kpi-lbl">High / Very-High Risk</div></div>
+      <div class="kpi"><div class="kpi-val gold">0.8703</div><div class="kpi-lbl">U-Net++ IoU · R² 0.997</div></div>
+    </div>
+
+    <!-- Lake-Type Filter Pills -->
+    <div class="section">
+      <div class="sec-title"><span>Filter by Lake Type</span><span id="activeScopeLbl">All Kashmir</span></div>
+      <div class="pill-row" id="typePills"></div>
+    </div>
+
+    <!-- Auto-Ranked Basin Fly-To + Focus Hotspots -->
+    <div class="section">
+      <div class="sec-title"><span>Watershed Fly-To</span><span>Ranked by GLOF Risk</span></div>
+      <div class="btn-grid" id="basinBtns"></div>
+      <div class="sec-title" style="margin-top:9px;"><span>Priority Ice-Contact Hotspots</span><span>3D View</span></div>
+      <div class="btn-grid">
+        <button class="pill-btn hot" data-fly="KH_049">Katar Nag <span class="pill-count">+98.8%</span></button>
+        <button class="pill-btn hot" data-fly="KH_151">Chirsar / Bramsar <span class="pill-count">VH</span></button>
+        <button class="pill-btn" data-fly="KH_001">Gangabal <span class="pill-count">163 ha</span></button>
+        <button class="pill-btn hot" data-fly="KH_073">Harnag <span class="pill-count">19.6 ha</span></button>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-value coral" id="kpi-highrisk">...</div>
-        <div class="kpi-label">High / Very High</div>
+    </div>
+
+    <!-- Science & AI Map Layers -->
+    <div class="section">
+      <div class="sec-title"><span>Science &amp; GeoAI Layers</span><span>Click any lake</span></div>
+      <label class="toggle-row">
+        <span class="toggle-left"><span class="swatch" style="background:var(--coral)"></span>High / Very-High GLOF Lakes</span>
+        <input type="checkbox" id="chkHigh" checked />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-left"><span class="swatch" style="background:var(--cyan)"></span>Low / Med / Very-Low Lakes</span>
+        <input type="checkbox" id="chkLow" checked />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-left"><span class="swatch dashed"></span>U-Net++ AI Boundaries (2024)</span>
+        <input type="checkbox" id="chkAI" checked />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-left"><span class="swatch" style="background:rgba(255,42,133,0.55); border:1px solid var(--coral)"></span>Future Subglacial Overdeepenings</span>
+        <input type="checkbox" id="chkOD" checked />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-left"><span class="swatch" style="background:rgba(226,232,240,0.75)"></span>Parent Glaciers (GLIMS)</span>
+        <input type="checkbox" id="chkGlac" checked />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-left"><span class="swatch" style="background:var(--violet)"></span>Top-16 Annual AI Shorelines</span>
+        <input type="checkbox" id="chkMT" />
+      </label>
+
+      <div class="slider-wrap">
+        <div class="slider-head">
+          <span>Annual AI Monitoring Year</span>
+          <span class="yr-badge" id="yrLabel">2026</span>
+        </div>
+        <input type="range" id="yrSlider" min="2019" max="2026" step="1" value="2026" />
       </div>
     </div>
 
-    <!-- Step 17: Lake-Type Filter Pills -->
-    <div class="section-header">
-      <div class="section-title">Filter by Lake Type</div>
-    </div>
-    <div class="type-grid" id="type-pills"></div>
-
-    <!-- 3D Basin Fly-To Camera Buttons -->
-    <div class="section-header">
-      <div class="section-title">Fly to Basin</div>
-    </div>
-    <div class="basin-grid" id="basin-buttons"></div>
-
-    <!-- Live Chart.js GLOF Susceptibility Breakdown -->
-    <div class="section-header">
-      <div class="section-title">GLOF Susceptibility</div>
-      <span class="scope-pill" id="chart-scope">All Kashmir</span>
-    </div>
-    <div class="chart-box">
-      <canvas id="risk-chart"></canvas>
+    <!-- Dual Chart Panel: Live GLOF Breakdown vs Spatial-CV Benchmark -->
+    <div class="section">
+      <div class="tab-row">
+        <button class="tab-btn active" id="tabGlof">GLOF Breakdown</button>
+        <button class="tab-btn" id="tabBench">GeoAI Benchmark</button>
+      </div>
+      <div id="glofChartBox" style="height:132px;"><canvas id="glofChart"></canvas></div>
+      <div id="benchChartBox" style="height:132px; display:none;"><canvas id="benchChart"></canvas></div>
     </div>
 
-    <div class="section-header">
-      <div class="section-title">Map Layers</div>
-    </div>
-    <div class="layer-list">
-      <label class="layer-row">
-        <span class="layer-info">
-          <span class="swatch swatch-coral"></span>
-          <span>High / Very High GLOF Risk</span>
-        </span>
-        <span class="switch">
-          <input type="checkbox" id="toggle-highrisk" checked />
-          <span class="slider"></span>
-        </span>
-      </label>
-
-      <label class="layer-row">
-        <span class="layer-info">
-          <span class="swatch swatch-cyan"></span>
-          <span>Low / Medium Risk Lakes</span>
-        </span>
-        <span class="switch">
-          <input type="checkbox" id="toggle-standard" checked />
-          <span class="slider"></span>
-        </span>
-      </label>
-
-      <label class="layer-row pending">
-        <span class="layer-info">
-          <span class="swatch swatch-gold"></span>
-          <span>AI Predicted Boundary <span class="pending-tag">(next)</span></span>
-        </span>
-        <span class="switch">
-          <input type="checkbox" id="toggle-ai" disabled />
-          <span class="slider"></span>
-        </span>
-      </label>
-
-      <label class="layer-row pending">
-        <span class="layer-info">
-          <span class="swatch swatch-glacier"></span>
-          <span>Glacier Outlines RGI v7 <span class="pending-tag">(next)</span></span>
-        </span>
-        <span class="switch">
-          <input type="checkbox" id="toggle-glaciers" disabled />
-          <span class="slider"></span>
-        </span>
-      </label>
-
-      <label class="layer-row">
-        <span class="layer-info">
-          <span class="swatch swatch-terrain"></span>
-          <span>3D Himalayan Relief</span>
-        </span>
-        <span class="switch">
-          <input type="checkbox" id="toggle-terrain" checked />
-          <span class="slider"></span>
-        </span>
-      </label>
-    </div>
-
-    <div class="coords-bar">
-      <div>EPSG:4326</div>
-      <span id="coords">34.1500°N, 74.9500°E</span>
-    </div>
-
-    <div class="citation">
-      Inventory credit: Dr. Irfan Rashid, Dept. of Geoinformatics, Univ. of Kashmir (DOI: 10.5281/zenodo.15051825).
+    <div class="cite">
+      <strong>Data Attribution:</strong> 1992–2024 lake inventories &amp; GLOF parameters used with permission from <strong>Dr. Irfan Rashid</strong>, Dept. of Geoinformatics, University of Kashmir (<a href="https://doi.org/10.5281/zenodo.15051825" target="_blank">DOI: 10.5281/zenodo.15051825</a>). Imagery: Copernicus Sentinel-2/1 &amp; GLO-30 DEM; Terrain: AWS Terrarium; Exposure: JRC GHSL 2025.
     </div>
   </aside>
 
-  <!-- 3D Map Canvas -->
-  <div id="map"></div>
+  <!-- Right-Bottom Lake Inspector Card -->
+  <section class="inspector" id="inspector">
+    <div class="insp-head">
+      <div>
+        <div class="insp-title" id="inspName">Katar Nag</div>
+        <div class="insp-sub" id="inspMeta">KH_049 · Lidder · Ice-Contact Proglacial</div>
+      </div>
+      <button class="close-btn" id="closeInsp">&times;</button>
+    </div>
+    <div class="stat-list">
+      <div class="stat-box"><div class="stat-k">1992 → 2024 Manual</div><div class="stat-v" id="stManual">—</div></div>
+      <div class="stat-box"><div class="stat-k">2024 U-Net++ AI</div><div class="stat-v" style="color:var(--gold)" id="stAI">—</div></div>
+      <div class="stat-box"><div class="stat-k">Per-Lake AI IoU</div><div class="stat-v" style="color:var(--cyan)" id="stIoU">—</div></div>
+      <div class="stat-box"><div class="stat-k">32-Yr Growth</div><div class="stat-v" style="color:var(--coral)" id="stGrowth">—</div></div>
+      <div class="stat-box"><div class="stat-k">GLOF Risk / Elev</div><div class="stat-v" id="stElev">—</div></div>
+      <div class="stat-box"><div class="stat-k">Downstream (10 km)</div><div class="stat-v" id="stPop">—</div></div>
+    </div>
+    <div id="sparkWrap" style="margin-top:10px; display:none;">
+      <div class="sec-title" style="margin-bottom:4px;"><span>Annual AI Area Trajectory (2019–2026)</span><span>ha</span></div>
+      <div style="height:92px;"><canvas id="sparkChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Unified 9-Visual Poster & 3D Render Gallery Modal -->
+  <div class="modal-bg" id="posterModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Editorial Cartography &amp; Scientific Validation Suite</div>
+          <h2 style="font-family:'Space Grotesk',sans-serif; font-size:20px;">Print-Ready Posters &amp; 3D Cirque Renders (Click any image to zoom)</h2>
+        </div>
+        <button class="close-btn" id="closeModal" style="font-size:26px;">&times;</button>
+      </div>
+
+      <div class="gallery-heading">Part 1 · GeoAI Regional Atlas, Validation &amp; Overdeepening Physics</div>
+      <div class="poster-grid">
+        <div class="poster-card">
+          <a href="posters/01_kashmir_dark_glacial_atlas.png" target="_blank"><img src="posters/01_kashmir_dark_glacial_atlas.png" alt="Kashmir Dark Glacial Atlas" /></a>
+          <div class="poster-cap">01 · Kashmir Himalaya Obsidian Glacial Lake Atlas (155 lakes, hazard glow &amp; leader callouts)</div>
+        </div>
+        <div class="poster-card">
+          <a href="posters/03_geoai_scientific_validation_board.png" target="_blank"><img src="posters/03_geoai_scientific_validation_board.png" alt="GeoAI Validation Board" /></a>
+          <div class="poster-cap">02 · 4-Panel GeoAI Validation Suite (5-Fold Spatial-CV Ladder, R² = 0.9966, SAR #2, Size Scaling)</div>
+        </div>
+        <div class="poster-card">
+          <a href="posters/02_glacial_lake_fingerprints_poster.png" target="_blank"><img src="posters/02_glacial_lake_fingerprints_poster.png" alt="AI Boundary Fingerprints" /></a>
+          <div class="poster-cap">03 · Manual vs. U-Net++ AI Boundary Comparison (Top 16 Lakes at Identical 1.6 × 1.6 km Scale)</div>
+        </div>
+        <div class="poster-card">
+          <a href="posters/04_3d_terrain_hero_katar_nag_vishav.png" target="_blank"><img src="posters/04_3d_terrain_hero_katar_nag_vishav.png" alt="3D Overdeepening Terrain" /></a>
+          <div class="poster-cap">04 · 3D Future Expansion Physics: Katar Nag &amp; Vishav Subglacial Overdeepenings</div>
+        </div>
+      </div>
+
+      <div class="gallery-heading">Part 2 · 650 m Graphic Fingerprints &amp; Individual 3D Basin Dioramas</div>
+      <div class="poster-grid">
+        <div class="poster-card">
+          <a href="figures/kashmir_lake_fingerprints_4x4.png" target="_blank"><img src="figures/kashmir_lake_fingerprints_4x4.png" alt="650m Lake Fingerprints" /></a>
+          <div class="poster-cap">05 · Glacial Lake Fingerprints 4×4 Poster (Identical 650 × 650 m Metric Scale, 200 m Scale Bar)</div>
+        </div>
+        <div class="poster-card">
+          <a href="figures/hero_3d_KH003_nundkol_sind.png" target="_blank"><img src="figures/hero_3d_KH003_nundkol_sind.png" alt="Nund Kol and Gangabal 3D" /></a>
+          <div class="poster-cap">06 · 3D Cirque Diorama: Nund Kol &amp; Gangabal Twin Lakes (Sind Watershed, 5.2 × 5.2 km)</div>
+        </div>
+        <div class="poster-card">
+          <a href="figures/hero_3d_KH049_katar_nag.png" target="_blank"><img src="figures/hero_3d_KH049_katar_nag.png" alt="Katar Nag 3D" /></a>
+          <div class="poster-cap">07 · 3D Cirque Diorama: Katar Nag (+98.8% Growth, Lidder Watershed, 4 × 4 km)</div>
+        </div>
+        <div class="poster-card">
+          <a href="figures/hero_3d_KH149_chirsar.png" target="_blank"><img src="figures/hero_3d_KH149_chirsar.png" alt="Chirsar 3D" /></a>
+          <div class="poster-cap">08 · 3D Cirque Diorama: Chirsar (+59.6% Growth, Very-High GLOF, Vishav Watershed)</div>
+        </div>
+        <div class="poster-card">
+          <a href="figures/hero_3d_KH151_bramsar.png" target="_blank"><img src="figures/hero_3d_KH151_bramsar.png" alt="Bramsar 3D" /></a>
+          <div class="poster-cap">09 · 3D Cirque Diorama: Bramsar (+34.1% Growth, Very-High GLOF, Vishav Watershed)</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const INITIAL_VIEW = {
-      center: [74.95, 34.15],
-      zoom: 9.2,
-      pitch: 52,
-      bearing: 15
-    };
+    const OVERVIEW = { center: [75.02, 34.00], zoom: 8.5, pitch: 50, bearing: -12 };
+    const SUS_TIERS = ['very high', 'high', 'medium', 'low', 'very low'];
+    const SUS_LABELS = ['Very High', 'High', 'Medium', 'Low', 'Very Low'];
+    const SUS_COLORS = ['#FF2A85', '#FB7185', '#FACC15', '#38BDF8', '#64748B'];
+
+    let allPoints = [];
+    let lakeLookup = {};
+    let tsData = {};
+    let activeType = 'ALL';
+    let activeBasin = 'ALL';
+    let showHigh = true;
+    let showLow = true;
+    let isSatellite = false;
+    let is3D = true;
+    let glofChart = null;
+    let sparkInstance = null;
 
     const map = new maplibregl.Map({
       container: 'map',
-      center: INITIAL_VIEW.center,
-      zoom: INITIAL_VIEW.zoom,
-      pitch: INITIAL_VIEW.pitch,
-      bearing: INITIAL_VIEW.bearing,
-      maxPitch: 85,
+      center: OVERVIEW.center,
+      zoom: OVERVIEW.zoom,
+      pitch: OVERVIEW.pitch,
+      bearing: OVERVIEW.bearing,
+      maxPitch: 82,
+      antialias: true,
       style: {
         version: 8,
         sources: {
-          terrainSource: {
+          'esri-dark': {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            attribution: 'Esri Dark Gray Canvas'
+          },
+          'esri-sat': {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            attribution: 'Esri World Imagery'
+          },
+          'terrain-dem': {
             type: 'raster-dem',
             tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
             encoding: 'terrarium',
             tileSize: 256,
-            maxzoom: 15,
-            attribution: 'Terrain: AWS Open Data / Mapzen'
+            maxzoom: 15
           },
-          hillshadeSource: {
+          'hillshade-dem': {
             type: 'raster-dem',
             tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
             encoding: 'terrarium',
@@ -701,654 +437,437 @@
           }
         },
         layers: [
+          { id: 'bg', type: 'background', paint: { 'background-color': '#0B0F19' } },
+          { id: 'basemap-dark', type: 'raster', source: 'esri-dark', paint: { 'raster-opacity': 0.80, 'raster-brightness-max': 0.68 } },
+          { id: 'basemap-sat', type: 'raster', source: 'esri-sat', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.92 } },
           {
-            id: 'obsidian-background',
-            type: 'background',
-            paint: { 'background-color': '#0B0F19' }
-          },
-          {
-            id: 'kashmir-hillshade',
-            type: 'hillshade',
-            source: 'hillshadeSource',
+            id: 'hillshade-layer', type: 'hillshade', source: 'hillshade-dem',
             paint: {
               'hillshade-shadow-color': '#04060C',
               'hillshade-highlight-color': '#64748B',
               'hillshade-accent-color': '#1E293B',
-              'hillshade-exaggeration': 0.9,
-              'hillshade-illumination-direction': 315
+              'hillshade-exaggeration': 0.80
             }
           }
         ],
-        terrain: {
-          source: 'terrainSource',
-          exaggeration: 1.5
+        terrain: { source: 'terrain-dem', exaggeration: 1.45 }
+      }
+    });
+
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+
+    // Live cursor telemetry
+    map.on('mousemove', (e) => {
+      const lat = e.lngLat.lat.toFixed(4);
+      const lon = e.lngLat.lng.toFixed(4);
+      document.getElementById('coordsPill').textContent = `EPSG:4326 · ${lat}° N, ${lon}° E`;
+    });
+
+    // Static GeoAI 5-Fold Spatial-CV Benchmark Chart
+    new Chart(document.getElementById('benchChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Physics', 'LightGBM', 'SegFormer', 'Ensemble', 'U-Net++ ★'],
+        datasets: [{
+          data: [0.8217, 0.8469, 0.8531, 0.8679, 0.8703],
+          backgroundColor: ['#475569', '#38BDF8', '#818CF8', '#FACC15', '#FF2A85'],
+          borderRadius: 4
+        }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { min: 0.78, max: 0.89, grid: { color: '#1E293B' }, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 9 } } },
+          y: { grid: { display: false }, ticks: { color: '#F8FAFC', font: { family: 'JetBrains Mono', size: 9.5 } } }
         }
       }
     });
 
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-    map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
-
-    const isHighRiskExpr = [
-      'match',
-      ['downcase', ['to-string', ['get', 'sus_class']]],
-      ['high', 'very high'],
-      true,
-      false
-    ];
-    const isStandardExpr = ['!', isHighRiskExpr];
-
-    const HIGH_RISK_LAYERS = ['lakes-highrisk-fill', 'lakes-highrisk-line', 'lakes-highrisk-glow', 'lakes-highrisk-dots'];
-    const STANDARD_LAYERS = ['lakes-standard-fill', 'lakes-standard-line', 'lakes-standard-dots'];
-
-    let allLakeFeatures = [];
-    let selectedBasin = 'ALL';
-    let selectedType = 'ALL';
-    let activePopup = null;
-    let riskChart = null;
-
-    function formatNum(val, suffix = '') {
-      if (val === null || val === undefined || val === '') return 'N/A';
-      const n = Number(val);
-      return Number.isFinite(n) ? `${n.toFixed(2)}${suffix}` : 'N/A';
-    }
-
-    function shortTypeLabel(raw) {
-      const s = String(raw || '').trim();
-      const lower = s.toLowerCase();
-      if (lower.includes('non-ice')) return 'Non-Ice-Contact';
-      if (lower.includes('ice-contact') || lower.includes('ice contact')) return 'Ice-Contact';
-      if (lower.includes('origin')) return 'Glacier-Origin';
-      return s || 'Other';
-    }
-
-    // Apply current Lake-Type filter cleanly to every MapLibre layer
-    function applyMapTypeFilter() {
-      const highFilter = selectedType === 'ALL'
-        ? isHighRiskExpr
-        : ['all', isHighRiskExpr, ['==', ['to-string', ['get', 'type_label']], selectedType]];
-
-      const stdFilter = selectedType === 'ALL'
-        ? isStandardExpr
-        : ['all', isStandardExpr, ['==', ['to-string', ['get', 'type_label']], selectedType]];
-
-      HIGH_RISK_LAYERS.forEach((id) => {
-        if (map.getLayer(id)) map.setFilter(id, highFilter);
-      });
-      STANDARD_LAYERS.forEach((id) => {
-        if (map.getLayer(id)) map.setFilter(id, stdFilter);
-      });
-    }
-
-    // Recalculate KPIs + Chart.js for the combined Basin & Lake-Type filter
-    function refreshDashboardMetrics() {
-      const subset = allLakeFeatures.filter((f) => {
-        const p = f.properties || {};
-        const basinOk = selectedBasin === 'ALL' || String(p.Watershed || '').trim() === selectedBasin;
-        const typeOk = selectedType === 'ALL' || String(p.type_label || '').trim() === selectedType;
-        return basinOk && typeOk;
-      });
-
-      const counts = {
-        'very high': 0,
-        'high': 0,
-        'medium': 0,
-        'low': 0,
-        'very low': 0
-      };
-
-      subset.forEach((f) => {
-        const cls = String((f.properties && f.properties.sus_class) || '').toLowerCase().trim();
-        if (Object.prototype.hasOwnProperty.call(counts, cls)) {
-          counts[cls] += 1;
+    // Dynamic GLOF Chart (synced to Basin + Type filters)
+    glofChart = new Chart(document.getElementById('glofChart'), {
+      type: 'bar',
+      data: {
+        labels: SUS_LABELS,
+        datasets: [{ data: [0, 0, 0, 0, 0], backgroundColor: SUS_COLORS, borderRadius: 4 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, grid: { color: '#1E293B' }, ticks: { color: '#94A3B8', precision: 0, font: { family: 'JetBrains Mono', size: 9 } } },
+          y: { grid: { display: false }, ticks: { color: '#F8FAFC', font: { family: 'JetBrains Mono', size: 9.5 } } }
         }
-      });
+      }
+    });
 
-      const highTotal = counts['very high'] + counts['high'];
-      document.getElementById('kpi-total').textContent = subset.length;
-      document.getElementById('kpi-highrisk').textContent = highTotal;
+    const isHighRisk = (p) => {
+      const s = String(p.sus_class || '').toLowerCase();
+      return s === 'high' || s === 'very high';
+    };
 
-      const basinText = selectedBasin === 'ALL' ? 'All Kashmir' : `${selectedBasin}`;
-      const scopeText = selectedType === 'ALL'
-        ? basinText
-        : `${basinText} · ${shortTypeLabel(selectedType)}`;
-      document.getElementById('chart-scope').textContent = scopeText;
+    const getTypeLabel = (p) => p.type_label || p.Type || 'Unknown';
 
-      const dataValues = [
-        counts['very high'],
-        counts['high'],
-        counts['medium'],
-        counts['low'],
-        counts['very low']
-      ];
-
-      if (riskChart) {
-        riskChart.data.datasets[0].data = dataValues;
-        riskChart.update();
-        return;
+    function updateDashboardState() {
+      // 1. Build MapLibre filter expression
+      const clauses = [];
+      if (activeType !== 'ALL') {
+        clauses.push(['==', ['coalesce', ['get', 'type_label'], ['get', 'Type']], activeType]);
+      }
+      if (activeBasin !== 'ALL') {
+        clauses.push(['==', ['get', 'Watershed'], activeBasin]);
+      }
+      if (showHigh && !showLow) {
+        clauses.push(['match', ['downcase', ['coalesce', ['get', 'sus_class'], '']], ['high', 'very high'], true, false]);
+      } else if (!showHigh && showLow) {
+        clauses.push(['match', ['downcase', ['coalesce', ['get', 'sus_class'], '']], ['high', 'very high'], false, true]);
+      } else if (!showHigh && !showLow) {
+        clauses.push(['==', ['get', 'lake_id'], '__NONE__']);
       }
 
-      const ctx = document.getElementById('risk-chart').getContext('2d');
-      riskChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['Very High', 'High', 'Medium', 'Low', 'Very Low'],
-          datasets: [{
-            data: dataValues,
-            backgroundColor: [
-              '#FF2A85',
-              'rgba(255, 42, 133, 0.58)',
-              '#38BDF8',
-              'rgba(56, 189, 248, 0.52)',
-              'rgba(148, 163, 184, 0.35)'
-            ],
-            borderRadius: 4,
-            barThickness: 11
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: 'rgba(11, 15, 25, 0.95)',
-              borderColor: 'rgba(226, 232, 240, 0.2)',
-              borderWidth: 1,
-              titleFont: { family: 'Space Grotesk', size: 12 },
-              bodyFont: { family: 'JetBrains Mono', size: 11 },
-              displayColors: false,
-              callbacks: { label: (item) => `${item.raw} lakes` }
-            }
+      const expr = clauses.length > 0 ? ['all', ...clauses] : null;
+      ['gt-fill', 'gt-line', 'pts-glow', 'pts-core'].forEach(lyr => {
+        if (map.getLayer(lyr)) map.setFilter(lyr, expr);
+      });
+
+      // 2. Sync KPIs & GLOF Chart
+      const filtered = allPoints.filter(f => {
+        const p = f.properties;
+        if (activeType !== 'ALL' && getTypeLabel(p) !== activeType) return false;
+        if (activeBasin !== 'ALL' && p.Watershed !== activeBasin) return false;
+        const hi = isHighRisk(p);
+        if (hi && !showHigh) return false;
+        if (!hi && !showLow) return false;
+        return true;
+      });
+
+      const totalArea = filtered.reduce((acc, f) => acc + (Number(f.properties.area_2024) || 0), 0);
+      const hiCount = filtered.filter(f => isHighRisk(f.properties)).length;
+
+      document.getElementById('kpiCount').textContent = filtered.length;
+      document.getElementById('kpiArea').textContent = `${totalArea.toFixed(1)} ha`;
+      document.getElementById('kpiHigh').textContent = hiCount;
+      document.getElementById('activeScopeLbl').textContent = activeBasin === 'ALL' ? 'All Kashmir' : `${activeBasin} Basin`;
+
+      const counts = SUS_TIERS.map(t => filtered.filter(f => String(f.properties.sus_class || '').toLowerCase() === t).length);
+      glofChart.data.datasets[0].data = counts;
+      glofChart.update();
+    }
+
+    function openInspector(p) {
+      const lid = p.lake_id;
+      document.getElementById('inspName').textContent = p.Name || lid;
+      document.getElementById('inspMeta').textContent = `${lid} · ${p.Watershed} · ${getTypeLabel(p)}`;
+      const a92 = p.area_1992 !== undefined ? Number(p.area_1992).toFixed(2) : '—';
+      const a24 = p.area_2024 !== undefined ? Number(p.area_2024).toFixed(2) : '—';
+      document.getElementById('stManual').textContent = `${a92} → ${a24} ha`;
+      document.getElementById('stAI').textContent = p.ai_area_2024_ha !== undefined ? `${Number(p.ai_area_2024_ha).toFixed(2)} ha` : '—';
+      document.getElementById('stIoU').textContent = p.lake_iou !== undefined ? Number(p.lake_iou).toFixed(3) : '—';
+      const g = Number(p.perc_chang || 0);
+      document.getElementById('stGrowth').textContent = `${g >= 0 ? '+' : ''}${g.toFixed(1)}%`;
+      const sus = String(p.sus_class || '').toUpperCase();
+      const elev = p.lake_elev_m ? `${Math.round(Number(p.lake_elev_m))} m` : '—';
+      document.getElementById('stElev').textContent = `${sus} · ${elev}`;
+      document.getElementById('stPop').textContent = p.pop_ds_10km !== undefined ? `${Number(p.pop_ds_10km).toLocaleString()} ppl` : '—';
+
+      const wrap = document.getElementById('sparkWrap');
+      if (tsData[lid]) {
+        wrap.style.display = 'block';
+        if (sparkInstance) sparkInstance.destroy();
+        sparkInstance = new Chart(document.getElementById('sparkChart'), {
+          type: 'line',
+          data: {
+            labels: tsData[lid].years,
+            datasets: [{
+              data: tsData[lid].areas,
+              borderColor: isHighRisk(p) || p.Type === 'ic_pgl' ? '#FF2A85' : '#38BDF8',
+              backgroundColor: isHighRisk(p) || p.Type === 'ic_pgl' ? 'rgba(255,42,133,0.16)' : 'rgba(56,189,248,0.16)',
+              fill: true, tension: 0.25, pointRadius: 3
+            }]
           },
-          scales: {
-            x: {
-              beginAtZero: true,
-              grid: { color: 'rgba(226, 232, 240, 0.06)' },
-              border: { display: false },
-              ticks: {
-                color: '#64748B',
-                precision: 0,
-                maxTicksLimit: 5,
-                font: { family: 'JetBrains Mono', size: 10 }
-              }
-            },
-            y: {
-              grid: { display: false },
-              border: { display: false },
-              ticks: {
-                color: '#CBD5E1',
-                font: { family: 'JetBrains Mono', size: 10 }
-              }
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 9 } } },
+              y: { grid: { color: '#1E293B' }, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 9 } } }
             }
           }
-        }
-      });
-    }
-
-    function openLakePopup(props, lngLat) {
-      if (activePopup) activePopup.remove();
-
-      const chg = Number(props.perc_chang);
-      const hasChg = props.perc_chang !== null && props.perc_chang !== '' && Number.isFinite(chg);
-      const chgStr = hasChg ? `${chg > 0 ? '+' : ''}${chg.toFixed(1)}%` : 'N/A';
-
-      const susText = String(props.sus_class || 'N/A').toUpperCase();
-      const isHigh = susText === 'HIGH' || susText === 'VERY HIGH';
-      const susScore = formatNum(props.glof_sus);
-
-      activePopup = new maplibregl.Popup({ offset: 12 })
-        .setLngLat(lngLat)
-        .setHTML(`
-          <div class="popup-id">${props.lake_id || 'ID'} · ${props.Watershed || 'Kashmir'} Basin</div>
-          <div class="popup-name">${props.Name || 'Unnamed Lake'}</div>
-          <div class="popup-type">${props.type_label || props.Type || 'Glacial Lake'}</div>
-          <div class="popup-grid">
-            <div>
-              <div class="popup-metric-label">1992 Area</div>
-              <div class="popup-metric-val val-cyan">${formatNum(props.area_1992, ' ha')}</div>
-            </div>
-            <div>
-              <div class="popup-metric-label">2024 Area</div>
-              <div class="popup-metric-val">${formatNum(props.area_2024, ' ha')}</div>
-            </div>
-            <div>
-              <div class="popup-metric-label">Area Change</div>
-              <div class="popup-metric-val ${hasChg && chg > 5 ? 'val-coral' : ''}">${chgStr}</div>
-            </div>
-            <div>
-              <div class="popup-metric-label">GLOF Risk (${susScore})</div>
-              <div class="popup-metric-val ${isHigh ? 'val-coral' : 'val-cyan'}">${susText}</div>
-            </div>
-          </div>
-        `)
-        .addTo(map);
-    }
-
-    // Build dynamic Lake-Type filter pills from type_label
-    function buildTypePills(features) {
-      const container = document.getElementById('type-pills');
-      container.innerHTML = '';
-
-      const counts = {};
-      features.forEach((f) => {
-        const label = String((f.properties && f.properties.type_label) || '').trim();
-        if (!label) return;
-        counts[label] = (counts[label] || 0) + 1;
-      });
-
-      const entries = Object.entries(counts).sort((a, b) => a[1] - b[1]);
-
-      function selectType(typeValue) {
-        selectedType = typeValue;
-        container.querySelectorAll('.type-pill').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.typeValue === typeValue);
         });
-        if (activePopup) activePopup.remove();
-        applyMapTypeFilter();
-        refreshDashboardMetrics();
+      } else {
+        wrap.style.display = 'none';
       }
-
-      // "All Types" pill
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = 'type-pill active';
-      allBtn.dataset.typeValue = 'ALL';
-      const allTxt = document.createElement('span');
-      allTxt.textContent = 'All Types';
-      const allCnt = document.createElement('span');
-      allCnt.className = 'type-pill-count';
-      allCnt.textContent = features.length;
-      allBtn.append(allTxt, allCnt);
-      allBtn.addEventListener('click', () => selectType('ALL'));
-      container.appendChild(allBtn);
-
-      // Individual glacial lake type pills
-      entries.forEach(([rawLabel, cnt]) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'type-pill';
-        btn.dataset.typeValue = rawLabel;
-        btn.title = rawLabel;
-        const txt = document.createElement('span');
-        txt.textContent = shortTypeLabel(rawLabel);
-        const badge = document.createElement('span');
-        badge.className = 'type-pill-count';
-        badge.textContent = cnt;
-        btn.append(txt, badge);
-        btn.addEventListener('click', () => selectType(rawLabel));
-        container.appendChild(btn);
-      });
-
-      return selectType;
+      document.getElementById('inspector').classList.add('open');
     }
 
-    // Setup instant search across Name, lake_id, and Watershed
-    function setupLakeSearch(features, selectTypeFn) {
-      const input = document.getElementById('lake-search');
-      const clearBtn = document.getElementById('search-clear');
-      const resultsBox = document.getElementById('search-results');
-
-      function hideResults() {
-        resultsBox.style.display = 'none';
+    function flyToLake(lid) {
+      const f = lakeLookup[lid];
+      if (!f) return;
+      // Auto-reset filters if the searched lake would otherwise be hidden
+      if ((activeType !== 'ALL' && getTypeLabel(f.properties) !== activeType) ||
+          (activeBasin !== 'ALL' && f.properties.Watershed !== activeBasin)) {
+        activeType = 'ALL';
+        activeBasin = 'ALL';
+        document.querySelectorAll('#typePills .filter-pill').forEach(b => b.classList.toggle('active', b.dataset.type === 'ALL'));
+        document.querySelectorAll('#basinBtns .pill-btn').forEach(b => b.classList.toggle('active', b.dataset.basin === 'ALL'));
+        updateDashboardState();
       }
-
-      function renderMatches(query) {
-        const q = query.trim().toLowerCase();
-        clearBtn.style.display = q ? 'block' : 'none';
-
-        if (!q) {
-          hideResults();
-          return;
-        }
-
-        const matches = features.filter((f) => {
-          const p = f.properties || {};
-          const id = String(p.lake_id || '').toLowerCase();
-          const name = String(p.Name || '').toLowerCase();
-          const basin = String(p.Watershed || '').toLowerCase();
-          return id.includes(q) || name.includes(q) || basin.includes(q);
-        }).slice(0, 7);
-
-        resultsBox.innerHTML = '';
-
-        if (!matches.length) {
-          const empty = document.createElement('div');
-          empty.className = 'search-empty';
-          empty.textContent = 'No matching glacial lakes found.';
-          resultsBox.appendChild(empty);
-          resultsBox.style.display = 'block';
-          return;
-        }
-
-        matches.forEach((feat) => {
-          const p = feat.properties || {};
-          const cls = String(p.sus_class || '').toLowerCase();
-          const isHigh = cls === 'high' || cls === 'very high';
-
-          const item = document.createElement('button');
-          item.type = 'button';
-          item.className = 'search-item';
-
-          const left = document.createElement('div');
-          left.className = 'search-item-main';
-
-          const dot = document.createElement('span');
-          dot.className = 'search-dot';
-          dot.style.background = isHigh ? '#FF2A85' : '#38BDF8';
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'search-name';
-          nameSpan.textContent = p.Name || 'Unnamed Lake';
-
-          left.append(dot, nameSpan);
-
-          const subSpan = document.createElement('span');
-          subSpan.className = 'search-sub';
-          subSpan.textContent = `${p.lake_id || ''} · ${p.Watershed || ''}`;
-
-          item.append(left, subSpan);
-
-          item.addEventListener('click', () => {
-            // If this lake is hidden by a Lake-Type filter, automatically show All Types
-            if (selectedType !== 'ALL' && String(p.type_label || '').trim() !== selectedType) {
-              selectTypeFn('ALL');
-            }
-
-            const lng = Number(p.xcoord);
-            const lat = Number(p.ycoord);
-            if (Number.isFinite(lng) && Number.isFinite(lat)) {
-              const coords = [lng, lat];
-              map.flyTo({ center: coords, zoom: 13.8, pitch: 58, bearing: 18, duration: 1600 });
-              openLakePopup(p, coords);
-            }
-
-            input.value = `${p.Name || 'Unnamed Lake'} (${p.lake_id || ''})`;
-            clearBtn.style.display = 'block';
-            hideResults();
-          });
-
-          resultsBox.appendChild(item);
-        });
-
-        resultsBox.style.display = 'block';
-      }
-
-      input.addEventListener('input', (e) => renderMatches(e.target.value));
-      input.addEventListener('focus', (e) => {
-        if (e.target.value.trim()) renderMatches(e.target.value);
-      });
-
-      clearBtn.addEventListener('click', () => {
-        input.value = '';
-        clearBtn.style.display = 'none';
-        hideResults();
-        input.focus();
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.search-wrap')) hideResults();
-      });
-    }
-
-    function buildBasinButtons(allFeatures) {
-      const container = document.getElementById('basin-buttons');
-      container.innerHTML = '';
-
-      const basins = {};
-      allFeatures.forEach((f) => {
-        const p = f.properties || {};
-        const name = String(p.Watershed || '').trim();
-        const lng = Number(p.xcoord);
-        const lat = Number(p.ycoord);
-        if (!name || !Number.isFinite(lng) || !Number.isFinite(lat)) return;
-
-        if (!basins[name]) {
-          basins[name] = { name, count: 0, highRisk: 0, coords: [] };
-        }
-        basins[name].count += 1;
-        basins[name].coords.push([lng, lat]);
-
-        const cls = String(p.sus_class || '').toLowerCase();
-        if (cls === 'high' || cls === 'very high') basins[name].highRisk += 1;
-      });
-
-      const topBasins = Object.values(basins)
-        .sort((a, b) => (b.highRisk - a.highRisk) || (b.count - a.count))
-        .slice(0, 5);
-
-      function setActiveButton(clickedBtn) {
-        container.querySelectorAll('.basin-btn').forEach((b) => b.classList.remove('active'));
-        clickedBtn.classList.add('active');
-      }
-
-      const resetBtn = document.createElement('button');
-      resetBtn.type = 'button';
-      resetBtn.className = 'basin-btn active';
-      const resetLabel = document.createElement('span');
-      resetLabel.textContent = 'All Kashmir';
-      const resetCount = document.createElement('span');
-      resetCount.className = 'basin-count';
-      resetCount.textContent = allFeatures.length;
-      resetBtn.append(resetLabel, resetCount);
-
-      resetBtn.addEventListener('click', () => {
-        setActiveButton(resetBtn);
-        selectedBasin = 'ALL';
-        if (activePopup) activePopup.remove();
-        refreshDashboardMetrics();
-        map.flyTo({ ...INITIAL_VIEW, duration: 1600 });
-      });
-      container.appendChild(resetBtn);
-
-      topBasins.forEach((basin) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'basin-btn';
-        const label = document.createElement('span');
-        label.textContent = basin.name;
-        const count = document.createElement('span');
-        count.className = 'basin-count';
-        count.textContent = basin.count;
-        btn.append(label, count);
-
-        btn.addEventListener('click', () => {
-          setActiveButton(btn);
-          selectedBasin = basin.name;
-          if (activePopup) activePopup.remove();
-          refreshDashboardMetrics();
-
-          if (basin.coords.length === 1) {
-            map.flyTo({
-              center: basin.coords[0],
-              zoom: 12.2,
-              pitch: 56,
-              bearing: 18,
-              duration: 1600
-            });
-            return;
-          }
-
-          const bounds = new maplibregl.LngLatBounds();
-          basin.coords.forEach((c) => bounds.extend(c));
-          const leftPad = window.innerWidth > 768 ? 372 : 40;
-
-          map.fitBounds(bounds, {
-            padding: { top: 70, bottom: 70, left: leftPad, right: 70 },
-            pitch: 56,
-            bearing: 18,
-            maxZoom: 12.2,
-            duration: 1700
-          });
-        });
-
-        container.appendChild(btn);
-      });
+      map.flyTo({ center: f.geometry.coordinates, zoom: 13.5, pitch: 58, bearing: -25, duration: 2000, essential: true });
+      openInspector(f.properties);
     }
 
     map.on('load', async () => {
       try {
-        const response = await fetch('./data/kashmir_lakes_master_web.geojson');
-        if (!response.ok) throw new Error('File not found: data/kashmir_lakes_master_web.geojson');
-        const lakeData = await response.json();
-        allLakeFeatures = lakeData.features;
+        const [ptsRes, tsRes] = await Promise.all([
+          fetch('data/lakes_2024_points.geojson'),
+          fetch('data/top16_timeseries.json')
+        ]);
+        const ptsFC = await ptsRes.json();
+        allPoints = ptsFC.features || [];
+        allPoints.forEach(f => { lakeLookup[f.properties.lake_id] = f; });
+        tsData = await tsRes.json();
+      } catch (e) { console.warn('Data fetch warning:', e); }
 
-        const centroidPoints = {
-          type: 'FeatureCollection',
-          features: allLakeFeatures
-            .filter((f) => Number.isFinite(Number(f.properties.xcoord)) && Number.isFinite(Number(f.properties.ycoord)))
-            .map((f) => ({
-              type: 'Feature',
-              properties: f.properties,
-              geometry: {
-                type: 'Point',
-                coordinates: [Number(f.properties.xcoord), Number(f.properties.ycoord)]
-              }
-            }))
-        };
+      // Add Map Sources
+      map.addSource('glaciers',  { type: 'geojson', data: 'data/parent_glaciers.geojson' });
+      map.addSource('overdeep',  { type: 'geojson', data: 'data/future_overdeepenings.geojson' });
+      map.addSource('lakes-gt',  { type: 'geojson', data: 'data/lakes_2024_gt.geojson' });
+      map.addSource('lakes-pts', { type: 'geojson', data: 'data/lakes_2024_points.geojson' });
+      map.addSource('lakes-ai',  { type: 'geojson', data: 'data/ai_predictions_2024.geojson' });
+      map.addSource('lakes-mt',  { type: 'geojson', data: 'data/top16_boundaries_2019_2026.geojson' });
 
-        map.addSource('kashmir-lakes', { type: 'geojson', data: lakeData });
-        map.addSource('kashmir-centroids', { type: 'geojson', data: centroidPoints });
+      const riskColorExpr = ['match', ['downcase', ['coalesce', ['get', 'sus_class'], '']], ['high', 'very high'], '#FF2A85', '#38BDF8'];
 
-        // --- LOW / MEDIUM RISK LAKES: Ice Cyan (#38BDF8) ---
-        map.addLayer({
-          id: 'lakes-standard-fill',
-          type: 'fill',
-          source: 'kashmir-lakes',
-          filter: isStandardExpr,
-          paint: { 'fill-color': '#38BDF8', 'fill-opacity': 0.78 }
-        });
-        map.addLayer({
-          id: 'lakes-standard-line',
-          type: 'line',
-          source: 'kashmir-lakes',
-          filter: isStandardExpr,
-          paint: { 'line-color': '#BAE6FD', 'line-width': 1.4 }
-        });
-        map.addLayer({
-          id: 'lakes-standard-dots',
-          type: 'circle',
-          source: 'kashmir-centroids',
-          filter: isStandardExpr,
-          paint: {
-            'circle-color': '#38BDF8',
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 3.5, 11.5, 5, 13, 0],
-            'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.85, 13, 0],
-            'circle-stroke-color': '#0B0F19',
-            'circle-stroke-width': 1
-          }
-        });
+      // Parent Glaciers & Future Subglacial Overdeepenings
+      map.addLayer({ id: 'glaciers-fill', type: 'fill', source: 'glaciers', paint: { 'fill-color': '#E2E8F0', 'fill-opacity': 0.22 } });
+      map.addLayer({ id: 'glaciers-line', type: 'line', source: 'glaciers', paint: { 'line-color': '#CBD5E1', 'line-width': 1, 'line-opacity': 0.45 } });
+      map.addLayer({ id: 'overdeep-fill', type: 'fill', source: 'overdeep', paint: { 'fill-color': '#FF2A85', 'fill-opacity': 0.36 } });
+      map.addLayer({ id: 'overdeep-line', type: 'line', source: 'overdeep', paint: { 'line-color': '#FF2A85', 'line-width': 1.5, 'line-opacity': 0.90 } });
 
-        // --- HIGH / VERY HIGH RISK LAKES: Electric Coral (#FF2A85) ---
-        map.addLayer({
-          id: 'lakes-highrisk-fill',
-          type: 'fill',
-          source: 'kashmir-lakes',
-          filter: isHighRiskExpr,
-          paint: { 'fill-color': '#FF2A85', 'fill-opacity': 0.82 }
-        });
-        map.addLayer({
-          id: 'lakes-highrisk-line',
-          type: 'line',
-          source: 'kashmir-lakes',
-          filter: isHighRiskExpr,
-          paint: { 'line-color': '#FF80B5', 'line-width': 2 }
-        });
-        map.addLayer({
-          id: 'lakes-highrisk-glow',
-          type: 'circle',
-          source: 'kashmir-centroids',
-          filter: isHighRiskExpr,
-          paint: {
-            'circle-color': '#FF2A85',
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 9, 11.5, 12, 13, 0],
-            'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.28, 13, 0],
-            'circle-blur': 0.8
-          }
-        });
-        map.addLayer({
-          id: 'lakes-highrisk-dots',
-          type: 'circle',
-          source: 'kashmir-centroids',
-          filter: isHighRiskExpr,
-          paint: {
-            'circle-color': '#FF2A85',
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 4.5, 11.5, 6, 13, 0],
-            'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.95, 13, 0],
-            'circle-stroke-color': '#FFFFFF',
-            'circle-stroke-width': 1.2
-          }
-        });
+      // 2024 Ground Truth Lake Polygons
+      map.addLayer({ id: 'gt-fill', type: 'fill', source: 'lakes-gt', paint: { 'fill-color': riskColorExpr, 'fill-opacity': 0.58 } });
+      map.addLayer({ id: 'gt-line', type: 'line', source: 'lakes-gt', paint: { 'line-color': riskColorExpr, 'line-width': 1.8 } });
 
-        // Initialize Search, Lake-Type Pills, Basin Buttons, KPIs & Chart.js
-        const selectTypeFn = buildTypePills(allLakeFeatures);
-        setupLakeSearch(allLakeFeatures, selectTypeFn);
-        buildBasinButtons(allLakeFeatures);
-        refreshDashboardMetrics();
-
-        const interactiveLayers = [
-          'lakes-highrisk-dots',
-          'lakes-standard-dots',
-          'lakes-highrisk-fill',
-          'lakes-standard-fill'
-        ];
-
-        map.on('mousemove', (e) => {
-          const hits = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
-          map.getCanvas().style.cursor = hits.length ? 'pointer' : '';
-        });
-
-        map.on('click', (e) => {
-          const hits = map.queryRenderedFeatures(e.point, { layers: interactiveLayers });
-          if (!hits.length) return;
-
-          const feat = hits[0];
-          const p = feat.properties;
-          const targetLng = Number(p.xcoord);
-          const targetLat = Number(p.ycoord);
-          const popupCoords = (Number.isFinite(targetLng) && Number.isFinite(targetLat))
-            ? [targetLng, targetLat]
-            : e.lngLat;
-
-          if (map.getZoom() < 12.5 && Array.isArray(popupCoords)) {
-            map.flyTo({ center: popupCoords, zoom: 13.5, pitch: 58, speed: 1.2 });
-          }
-
-          openLakePopup(p, popupCoords);
-        });
-
-      } catch (err) {
-        console.error(err);
-        document.getElementById('kpi-total').textContent = 'ERR';
-      }
-    });
-
-    // Live EPSG:4326 cursor coordinates
-    const coordsEl = document.getElementById('coords');
-    map.on('mousemove', (e) => {
-      coordsEl.textContent = `${e.lngLat.lat.toFixed(4)}°N, ${e.lngLat.lng.toFixed(4)}°E`;
-    });
-
-    // Toggle 3D Terrain
-    document.getElementById('toggle-terrain').addEventListener('change', (e) => {
-      map.setTerrain(e.target.checked ? { source: 'terrainSource', exaggeration: 1.5 } : null);
-    });
-
-    // Toggle Real Lake Layers
-    function bindLayerToggle(checkboxId, layerIds) {
-      document.getElementById(checkboxId).addEventListener('change', (e) => {
-        const visibility = e.target.checked ? 'visible' : 'none';
-        layerIds.forEach((id) => {
-          if (map.getLayer(id)) {
-            map.setLayoutProperty(id, 'visibility', visibility);
-          }
-        });
+      // Regional Bioluminescent Dots (smoothly fade out between zoom 11 and 13)
+      map.addLayer({
+        id: 'pts-glow', type: 'circle', source: 'lakes-pts',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'area_2024'], 0.4, 8, 20, 14, 165, 22],
+          'circle-color': riskColorExpr,
+          'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.24, 13, 0],
+          'circle-blur': 0.7
+        }
       });
-    }
+      map.addLayer({
+        id: 'pts-core', type: 'circle', source: 'lakes-pts',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'area_2024'], 0.4, 3.2, 20, 5.5, 165, 8.5],
+          'circle-color': riskColorExpr,
+          'circle-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.96, 13, 0],
+          'circle-stroke-color': '#FFFFFF',
+          'circle-stroke-width': 0.9,
+          'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.9, 13, 0]
+        }
+      });
 
-    bindLayerToggle('toggle-highrisk', HIGH_RISK_LAYERS);
-    bindLayerToggle('toggle-standard', STANDARD_LAYERS);
+      // U-Net++ AI Boundaries (Solar Gold Dashed)
+      map.addLayer({
+        id: 'ai-line', type: 'line', source: 'lakes-ai',
+        paint: { 'line-color': '#FACC15', 'line-width': 2.2, 'line-dasharray': [2.5, 1.5] }
+      });
+
+      // Multi-Temporal 2019-2026 Annual AI Shorelines
+      map.addLayer({
+        id: 'mt-line', type: 'line', source: 'lakes-mt',
+        layout: { visibility: 'none' },
+        filter: ['==', ['get', 'year'], 2026],
+        paint: { 'line-color': '#C084FC', 'line-width': 2.4 }
+      });
+
+      // Build Dynamic Lake-Type Filter Pills
+      const typeNames = Array.from(new Set(allPoints.map(f => getTypeLabel(f.properties)))).sort();
+      const typeWrap = document.getElementById('typePills');
+      const shortNames = {
+        'Ice-Contact Proglacial': 'Ice-Contact',
+        'Non-Ice-Contact Proglacial': 'Non-Ice-Contact',
+        'Glacier-Origin (Distant)': 'Glacier-Origin'
+      };
+      ['ALL', ...typeNames].forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-pill' + (t === 'ALL' ? ' active' : '');
+        btn.dataset.type = t;
+        btn.textContent = t === 'ALL' ? 'All Types' : (shortNames[t] || t);
+        btn.addEventListener('click', () => {
+          activeType = t;
+          document.querySelectorAll('#typePills .filter-pill').forEach(b => b.classList.toggle('active', b === btn));
+          updateDashboardState();
+        });
+        typeWrap.appendChild(btn);
+      });
+
+      // Build Auto-Ranked Top 5 Watershed Fly-To Buttons + All Kashmir Reset
+      const wsStats = {};
+      allPoints.forEach(f => {
+        const w = f.properties.Watershed || 'Other';
+        if (!wsStats[w]) wsStats[w] = { name: w, total: 0, hi: 0, coords: [] };
+        wsStats[w].total += 1;
+        if (isHighRisk(f.properties)) wsStats[w].hi += 1;
+        wsStats[w].coords.push(f.geometry.coordinates);
+      });
+      const top5Basins = Object.values(wsStats)
+        .sort((a, b) => (b.hi - a.hi) || (b.total - a.total))
+        .slice(0, 5);
+
+      const basinWrap = document.getElementById('basinBtns');
+      const addBasinBtn = (label, key, countTxt) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill-btn' + (key === 'ALL' ? ' active' : '');
+        btn.dataset.basin = key;
+        btn.innerHTML = `<span>${label}</span><span class="pill-count">${countTxt}</span>`;
+        btn.addEventListener('click', () => {
+          activeBasin = key;
+          document.querySelectorAll('#basinBtns .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+          updateDashboardState();
+          if (key === 'ALL') {
+            map.flyTo({ ...OVERVIEW, duration: 1800 });
+          } else {
+            const bounds = new maplibregl.LngLatBounds();
+            wsStats[key].coords.forEach(c => bounds.extend(c));
+            const leftPad = window.innerWidth > 820 && !document.getElementById('sidebar').classList.contains('collapsed') ? 395 : 40;
+            map.fitBounds(bounds, { padding: { top: 70, bottom: 70, left: leftPad, right: 70 }, maxZoom: 12.2, pitch: 52, duration: 1800 });
+          }
+        });
+        basinWrap.appendChild(btn);
+      };
+      addBasinBtn('All Kashmir', 'ALL', allPoints.length);
+      top5Basins.forEach(b => addBasinBtn(b.name, b.name, `${b.hi}H/${b.total}`));
+
+      // Click handlers on polygons and centroid dots
+      const onClickLake = (e) => {
+        if (!e.features || !e.features.length) return;
+        openInspector(e.features[0].properties);
+      };
+      ['gt-fill', 'pts-core'].forEach(lyr => {
+        map.on('click', lyr, onClickLake);
+        map.on('mouseenter', lyr, () => { map.getCanvas().style.cursor = 'pointer'; });
+        map.on('mouseleave', lyr, () => { map.getCanvas().style.cursor = ''; });
+      });
+
+      updateDashboardState();
+    });
+
+    // Instant Search Wiring
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) { searchResults.classList.remove('open'); return; }
+      const matches = allPoints.filter(f => {
+        const p = f.properties;
+        return String(p.Name || '').toLowerCase().includes(q)
+          || String(p.lake_id || '').toLowerCase().includes(q)
+          || String(p.Watershed || '').toLowerCase().includes(q);
+      }).slice(0, 8);
+
+      if (!matches.length) {
+        searchResults.innerHTML = '<div class="search-item" style="color:var(--muted)">No matching glacial lake found</div>';
+      } else {
+        searchResults.innerHTML = matches.map(f => {
+          const p = f.properties;
+          return `<div class="search-item" data-lid="${p.lake_id}">
+            <span><strong>${p.Name || p.lake_id}</strong></span>
+            <span class="search-meta">${p.lake_id} · ${p.Watershed} · ${Number(p.area_2024).toFixed(1)} ha</span>
+          </div>`;
+        }).join('');
+        searchResults.querySelectorAll('[data-lid]').forEach(el => {
+          el.addEventListener('click', () => {
+            flyToLake(el.dataset.lid);
+            searchResults.classList.remove('open');
+            searchInput.value = '';
+          });
+        });
+      }
+      searchResults.classList.add('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+    });
+
+    // Priority Hotspot Fly-To Buttons
+    document.querySelectorAll('[data-fly]').forEach(btn => {
+      btn.addEventListener('click', () => flyToLake(btn.dataset.fly));
+    });
+
+    // Layer Toggle Wiring
+    document.getElementById('chkHigh').addEventListener('change', (e) => { showHigh = e.target.checked; updateDashboardState(); });
+    document.getElementById('chkLow').addEventListener('change',  (e) => { showLow  = e.target.checked; updateDashboardState(); });
+
+    const bindVis = (id, layers) => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        const vis = e.target.checked ? 'visible' : 'none';
+        layers.forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', vis); });
+      });
+    };
+    bindVis('chkAI', ['ai-line']);
+    bindVis('chkOD', ['overdeep-fill', 'overdeep-line']);
+    bindVis('chkGlac', ['glaciers-fill', 'glaciers-line']);
+    bindVis('chkMT', ['mt-line']);
+
+    // Multi-Temporal Year Slider
+    document.getElementById('yrSlider').addEventListener('input', (e) => {
+      const yr = parseInt(e.target.value, 10);
+      document.getElementById('yrLabel').textContent = yr;
+      if (!document.getElementById('chkMT').checked) {
+        document.getElementById('chkMT').checked = true;
+        if (map.getLayer('mt-line')) map.setLayoutProperty('mt-line', 'visibility', 'visible');
+      }
+      if (map.getLayer('mt-line')) map.setFilter('mt-line', ['==', ['get', 'year'], yr]);
+    });
+
+    // Chart Tabs
+    document.getElementById('tabGlof').addEventListener('click', () => {
+      document.getElementById('tabGlof').classList.add('active');
+      document.getElementById('tabBench').classList.remove('active');
+      document.getElementById('glofChartBox').style.display = 'block';
+      document.getElementById('benchChartBox').style.display = 'none';
+    });
+    document.getElementById('tabBench').addEventListener('click', () => {
+      document.getElementById('tabBench').classList.add('active');
+      document.getElementById('tabGlof').classList.remove('active');
+      document.getElementById('benchChartBox').style.display = 'block';
+      document.getElementById('glofChartBox').style.display = 'none';
+    });
+
+    // Top-Right Controls: Panel Collapse, Basemap, 3D Terrain, Gallery
+    document.getElementById('btnPanel').addEventListener('click', (e) => {
+      const sb = document.getElementById('sidebar');
+      const collapsed = sb.classList.toggle('collapsed');
+      e.target.textContent = collapsed ? 'PANEL: CLOSED' : 'PANEL: OPEN';
+      e.target.classList.toggle('active', !collapsed);
+    });
+
+    document.getElementById('btnBasemap').addEventListener('click', (e) => {
+      isSatellite = !isSatellite;
+      map.setLayoutProperty('basemap-dark', 'visibility', isSatellite ? 'none' : 'visible');
+      map.setLayoutProperty('basemap-sat',  'visibility', isSatellite ? 'visible' : 'none');
+      map.setPaintProperty('hillshade-layer', 'hillshade-exaggeration', isSatellite ? 0.25 : 0.80);
+      e.target.textContent = isSatellite ? 'BASEMAP: SATELLITE' : 'BASEMAP: OBSIDIAN';
+    });
+
+    document.getElementById('btn3D').addEventListener('click', (e) => {
+      is3D = !is3D;
+      map.setTerrain(is3D ? { source: 'terrain-dem', exaggeration: 1.45 } : null);
+      map.easeTo({ pitch: is3D ? 52 : 0, duration: 900 });
+      e.target.textContent = is3D ? '3D TERRAIN: ON' : '3D TERRAIN: OFF';
+      e.target.classList.toggle('active', is3D);
+    });
+
+    document.getElementById('closeInsp').addEventListener('click', () => document.getElementById('inspector').classList.remove('open'));
+    document.getElementById('btnPosters').addEventListener('click', () => document.getElementById('posterModal').classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click', () => document.getElementById('posterModal').classList.remove('open'));
+    document.getElementById('posterModal').addEventListener('click', (e) => {
+      if (e.target.id === 'posterModal') document.getElementById('posterModal').classList.remove('open');
+    });
   </script>
 </body>
 </html>
