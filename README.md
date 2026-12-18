@@ -4,7 +4,7 @@
 
 A collaborative GeoAI cryosphere research project combining **10 m multi-sensor satellite fusion (Sentinel-2 + Sentinel-1 SAR + Copernicus GLO-30 DEM)**, **strict 5-fold watershed Spatial Cross-Validation**, **automated 2019–2026 annual monitoring**, **GlabTop subglacial overdeepening physics**, **editorial 300-DPI cartography**, and a **keyless 3D MapLibre GL JS research dashboard**.
 
-**Authors:** Mohammad Owais
+**Author:** Mohammad Owais
 
 ## Reference Data & Acknowledgement
 All manually delineated glacial lake boundaries (155 lakes mapped at 1:10,000 scale across 1992–2024) and 10-factor GLOF susceptibility records are used and full attribution to **Dr. Irfan Rashid** (Head, Department of Geoinformatics, University of Kashmir) and S. D. R. Kashani:
