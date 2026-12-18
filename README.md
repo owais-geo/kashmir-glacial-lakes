@@ -1,6 +1,6 @@
 # AI-Based Glacial Lake Detection, Monitoring & Change Analysis in the Kashmir Himalaya
 
-**Live 3D Interactive Atlas:** `[https://owais-geo.github.io/kashmir-glacial-lakes/](https://owais-geo.github.io/kashmir-glacial-lakes/)`
+**Live 3D Interactive Atlas:** `(https://owais-geo.github.io/kashmir-glacial-lakes/)`
 
 A collaborative GeoAI cryosphere research project combining **10 m multi-sensor satellite fusion (Sentinel-2 + Sentinel-1 SAR + Copernicus GLO-30 DEM)**, **strict 5-fold watershed Spatial Cross-Validation**, **automated 2019–2026 annual monitoring**, **GlabTop subglacial overdeepening physics**, **editorial 300-DPI cartography**, and a **keyless 3D MapLibre GL JS research dashboard**.
 
