@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you reference this atlas, GeoAI methodology, or any cartographic visuals, please cite it as below."
+title: "AI-Based Glacial Lake Detection, Monitoring & Change Analysis in the Kashmir Himalaya"
+type: software
+authors:
+  - family-names: "Owais"
+    given-names: "Mohammad"
+  date-released: "2026-12-18"
+version: "1.0.0"
+repository-code: "https://github.com/owais-geo/kashmir-glacial-lakes"
+url: "https://owais-geo.github.io/kashmir-glacial-lakes/"
+keywords:
+  - GeoAI
+  - Glacial Lakes
+  - GLOF
+  - Kashmir Himalaya
+  - Deep Learning
+  - U-Net++
+  - Remote Sensing
+  - Sentinel-2
+  - Sentinel-1 SAR
+  - MapLibre GL JS
