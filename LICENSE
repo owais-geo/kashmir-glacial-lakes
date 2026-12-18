@@ -1,0 +1,38 @@
+Copyright (c) 2026 Mohammad Owais . All Rights Reserved.
+
+This repository ("AI-Based Glacial Lake Detection, Monitoring & Change Analysis
+in the Kashmir Himalaya") is governed by the following split licensing terms:
+
+1. SOURCE CODE, WEB DASHBOARD & MODEL PIPELINES (ALL RIGHTS RESERVED)
+All original source code (including index.html, processing scripts, workflows,
+and any associated or privately retained neural-network weights and training
+pipelines) is copyright (c) 2026 Mohammad Owais.
+- You may view the live web atlas and inspect public repository files for
+  non-commercial academic review only.
+- You may NOT copy, reproduce, redistribute, modify, sell, or use the code,
+  dashboard, or model outputs in any commercial product, derivative project,
+  or publication without prior written permission from the authors.
+
+2. ORIGINAL CARTOGRAPHY, POSTERS, 3D RENDERS & DERIVED OUTPUTS (CC BY-NC-ND 4.0)
+All original static maps, 300-DPI posters (posters/), 3D terrain dioramas
+(figures/), and derived GeoAI prediction layers/metrics (data/) are licensed
+under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0
+International License (https://creativecommons.org/licenses/by-nc-nd/4.0/):
+- Attribution: You must give clear credit to Mohammad Owais  and
+  link to https://github.com/owais-geo/kashmir-glacial-lakes.
+- NonCommercial: You may not use these visuals or outputs for commercial
+  purposes.
+- NoDerivatives: You may not crop out attribution, alter, or build upon these
+  visuals without written permission.
+
+3. THIRD-PARTY DATASETS & OPEN-SOURCE LIBRARIES
+Underlying reference inventories and open geospatial datasets remain subject to
+their respective original licenses and attribution terms, including:
+- 1992–2024 Glacial Lake Inventory & GLOF Parameters: Rashid, I., & Kashani,
+  S. D. R. (2025/2026), Dept. of Geoinformatics, University of Kashmir
+  (DOI: 10.5281/zenodo.15051825).
+- Satellite & Elevation Data: Copernicus Sentinel-2, Sentinel-1 SAR, GLO-30
+  DEM, AWS Open Data Terrarium Tiles, WWF HydroSHEDS, GLIMS, and JRC GHSL 2025.
+
+For licensing or collaboration inquiries, contact the repository maintainers via
+https://github.com/owais-geo/kashmir-glacial-lakes.
