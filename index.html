@@ -27,6 +27,26 @@
     html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow: hidden; }
     #map { position: absolute; inset: 0; width: 100%; height: 100%; }
 
+    /* Persistent Watermark & Author Badge (stays visible when panel is closed) */
+    #wm-grid {
+      position: fixed; inset: 0; z-index: 12; pointer-events: none; user-select: none;
+      opacity: 0.14;
+      background-repeat: repeat;
+      background-size: 460px 260px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='260'%3E%3Cg transform='rotate(-22 230 130)'%3E%3Ctext x='230' y='116' text-anchor='middle' fill='%23F8FAFC' stroke='%23020617' stroke-width='1.5' paint-order='stroke' font-family='monospace' font-size='12.5' font-weight='700' letter-spacing='1.1'%3E%C2%A9 2026 CREATED BY MOHAMMAD OWAIS%3C/text%3E%3Ctext x='230' y='136' text-anchor='middle' fill='%2338BDF8' stroke='%23020617' stroke-width='1.2' paint-order='stroke' font-family='monospace' font-size='10.5' font-weight='600'%3EINDEPENDENT PROJECT %C2%B7 ALL RIGHTS RESERVED%3C/text%3E%3Ctext x='230' y='154' text-anchor='middle' fill='%23CBD5E1' stroke='%23020617' stroke-width='1.1' paint-order='stroke' font-family='monospace' font-size='9.5'%3Eowais-geo.github.io/kashmir-glacial-lakes%3C/text%3E%3C/g%3E%3C/svg%3E");
+    }
+    #wm-badge {
+      position: fixed; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 13;
+      pointer-events: none; user-select: none; text-align: center;
+      max-width: calc(100vw - 28px);
+      background: rgba(11, 15, 25, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px;
+      padding: 6px 16px; font-family: 'JetBrains Mono', monospace; font-size: 10.2px;
+      line-height: 1.45; color: #E2E8F0; box-shadow: 0 6px 20px rgba(0,0,0,0.48);
+    }
+    #wm-badge .wm-owner { color: #38BDF8; font-weight: 700; }
+    #wm-badge .wm-warn { display: block; font-size: 9.5px; color: #94A3B8; }
+
     /* Frosted Glass Left Sidebar */
     .sidebar {
       position: absolute; top: 14px; left: 14px; bottom: 14px; width: 368px; z-index: 15;
@@ -190,18 +210,36 @@
     .poster-card img { width: 100%; border-radius: 6px; cursor: zoom-in; display: block; }
     .poster-cap { font-family: 'JetBrains Mono', monospace; font-size: 10.8px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
 
+    /* Technical Sources & Authorship Notice */
     .cite { font-size: 9.8px; color: var(--muted); line-height: 1.45; border-top: 1px solid var(--border); padding-top: 8px; }
+    .author-notice {
+      margin-top: 8px; padding: 8px 9px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 9.6px; line-height: 1.48; color: #CBD5E1;
+    }
+    .author-notice .author-head {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+      color: var(--text); margin-bottom: 2px;
+    }
+    .author-notice .author-sub {
+      font-family: 'JetBrains Mono', monospace; font-size: 9.3px; color: var(--cyan);
+      margin-bottom: 5px;
+    }
 
     @media (max-width: 820px) {
       .sidebar { width: calc(100% - 28px); top: 58px; bottom: 14px; }
       .inspector { width: calc(100% - 28px); right: 14px; left: 14px; }
       .coords-pill { display: none; }
+      #wm-badge { bottom: 12px; font-size: 9px; padding: 5px 10px; }
+      #wm-badge .wm-warn { font-size: 8.4px; }
       .poster-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div id="wm-grid" aria-hidden="true"></div>
+  <div id="wm-badge" aria-hidden="true"><span class="wm-owner">© 2026 Created &amp; Developed by Mohammad Owais</span> · Original Independent Project<span class="wm-warn">All Rights Reserved · Unauthorized Presentation or Use Prohibited</span></div>
 
   <!-- Top-Right Controls -->
   <div class="top-controls">
@@ -310,9 +348,14 @@
       <div id="benchChartBox" style="height:136px; display:none;"><canvas id="benchChart"></canvas></div>
     </div>
 
-    <!-- Clean Technical Data Sources Footer -->
+    <!-- Clean Technical Data Sources & Sole Authorship Footer -->
     <div class="cite">
       <strong>Imagery &amp; Terrain:</strong> Copernicus Sentinel-2, Sentinel-1 SAR &amp; GLO-30 DEM · AWS Terrarium 3D Elevation · WWF HydroSHEDS Basins · JRC GHSL 2025 Exposure.
+      <div class="author-notice">
+        <div class="author-head">Created &amp; Developed by Mohammad Owais</div>
+        <div class="author-sub">Independent Research Project (2026) · © 2026 Mohammad Owais · All Rights Reserved</div>
+        Original mapping, 3D visualization, geospatial analysis, and project design. Reproduction, redistribution, or presentation without appropriate attribution and prior permission is prohibited.
+      </div>
     </div>
   </aside>
 
@@ -1068,6 +1111,53 @@
     document.getElementById('posterModal').addEventListener('click', (e) => {
       if (e.target.id === 'posterModal') document.getElementById('posterModal').classList.remove('open');
     });
+
+    // Anti-iframe protection (blocks embedding inside third-party websites or slide decks)
+    if (window.top !== window.self) {
+      try { window.top.location = window.self.location; }
+      catch (e) {
+        document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background:#0B0F19;color:#F8FAFC;font-family:monospace;text-align:center;padding:24px;line-height:1.6;">Embedding disabled.<br/>© 2026 Created &amp; Developed by Mohammad Owais — Original Independent Project.<br/>All Rights Reserved · owais-geo.github.io/kashmir-glacial-lakes</div>';
+      }
+    }
+
+    // Watermark tamper-guard (restores watermark/badge if deleted or hidden via DevTools)
+    const WM_BADGE_HTML = '<span class="wm-owner">© 2026 Created &amp; Developed by Mohammad Owais</span> · Original Independent Project<span class="wm-warn">All Rights Reserved · Unauthorized Presentation or Use Prohibited</span>';
+
+    const attachAttrGuard = (el) => {
+      if (!el) return;
+      new MutationObserver(() => {
+        if (el.hasAttribute('style')) el.removeAttribute('style');
+        if (el.hidden) el.hidden = false;
+        if (el.className) el.className = '';
+        if (el.id === 'wm-badge' && (!el.textContent.includes('Mohammad Owais') || !el.textContent.includes('Unauthorized'))) {
+          el.innerHTML = WM_BADGE_HTML;
+        }
+      }).observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, characterData: true, subtree: true });
+    };
+
+    const enforceWatermark = () => {
+      let g = document.getElementById('wm-grid');
+      if (!g) {
+        g = document.createElement('div');
+        g.id = 'wm-grid';
+        g.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(g);
+        attachAttrGuard(g);
+      }
+      let b = document.getElementById('wm-badge');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'wm-badge';
+        b.setAttribute('aria-hidden', 'true');
+        b.innerHTML = WM_BADGE_HTML;
+        document.body.appendChild(b);
+        attachAttrGuard(b);
+      }
+    };
+
+    attachAttrGuard(document.getElementById('wm-grid'));
+    attachAttrGuard(document.getElementById('wm-badge'));
+    new MutationObserver(enforceWatermark).observe(document.body, { childList: true });
   </script>
 </body>
 </html>
