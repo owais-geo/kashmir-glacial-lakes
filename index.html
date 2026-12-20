@@ -27,6 +27,24 @@
     html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow: hidden; }
     #map { position: absolute; inset: 0; width: 100%; height: 100%; }
 
+    /* Persistent Watermark & Author Badge (stays visible when panel is closed) */
+    #wm-grid {
+      position: fixed; inset: 0; z-index: 12; pointer-events: none; user-select: none;
+      opacity: 0.14;
+      background-repeat: repeat;
+      background-size: 420px 260px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260'%3E%3Cg transform='rotate(-24 210 130)'%3E%3Ctext x='20' y='125' fill='%23F8FAFC' stroke='%23020617' stroke-width='1.5' paint-order='stroke' font-family='monospace' font-size='13' font-weight='700' letter-spacing='1.4'%3E%C2%A9 2026 MOHAMMAD OWAIS %26 DAWAR RAZA%3C/text%3E%3Ctext x='55' y='148' fill='%2338BDF8' stroke='%23020617' stroke-width='1.2' paint-order='stroke' font-family='monospace' font-size='11' font-weight='600'%3Eowais-geo.github.io/kashmir-glacial-lakes%3C/text%3E%3C/g%3E%3C/svg%3E");
+    }
+    #wm-badge {
+      position: fixed; bottom: 46px; left: 50%; transform: translateX(-50%); z-index: 13;
+      pointer-events: none; user-select: none; white-space: nowrap;
+      background: rgba(11, 15, 25, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
+      padding: 5px 14px; font-family: 'JetBrains Mono', monospace; font-size: 10.8px;
+      color: #F8FAFC; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    }
+    #wm-badge span { color: #38BDF8; font-weight: 700; }
+
     /* Frosted Glass Left Sidebar */
     .sidebar {
       position: absolute; top: 14px; left: 14px; bottom: 14px; width: 368px; z-index: 15;
@@ -196,12 +214,15 @@
       .sidebar { width: calc(100% - 28px); top: 58px; bottom: 14px; }
       .inspector { width: calc(100% - 28px); right: 14px; left: 14px; }
       .coords-pill { display: none; }
+      #wm-badge { bottom: 12px; font-size: 9.5px; padding: 4px 10px; max-width: calc(100% - 24px); white-space: normal; text-align: center; }
       .poster-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div id="wm-grid" aria-hidden="true"></div>
+  <div id="wm-badge" aria-hidden="true"><span>© 2026 Mohammad Owais &amp; Dawar Raza</span> · Kashmir GeoAI Atlas · Unauthorized Use Prohibited</div>
 
   <!-- Top-Right Controls -->
   <div class="top-controls">
@@ -310,9 +331,10 @@
       <div id="benchChartBox" style="height:136px; display:none;"><canvas id="benchChart"></canvas></div>
     </div>
 
-    <!-- Clean Technical Data Sources Footer -->
+    <!-- Clean Technical Data Sources & Copyright Footer -->
     <div class="cite">
-      <strong>Imagery &amp; Terrain:</strong> Copernicus Sentinel-2, Sentinel-1 SAR &amp; GLO-30 DEM · AWS Terrarium 3D Elevation · WWF HydroSHEDS Basins · JRC GHSL 2025 Exposure.
+      <strong>Imagery &amp; Terrain:</strong> Copernicus Sentinel-2, Sentinel-1 SAR &amp; GLO-30 DEM · AWS Terrarium 3D Elevation · WWF HydroSHEDS Basins · JRC GHSL 2025 Exposure.<br />
+      <span style="color:#CBD5E1;">© 2026 Mohammad Owais &amp; Dawar Raza · All Rights Reserved.</span>
     </div>
   </aside>
 
@@ -1068,6 +1090,53 @@
     document.getElementById('posterModal').addEventListener('click', (e) => {
       if (e.target.id === 'posterModal') document.getElementById('posterModal').classList.remove('open');
     });
+
+    // Anti-iframe protection (blocks embedding inside third-party websites or slide decks)
+    if (window.top !== window.self) {
+      try { window.top.location = window.self.location; }
+      catch (e) {
+        document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background:#0B0F19;color:#F8FAFC;font-family:monospace;text-align:center;padding:24px;">Embedding disabled.<br/>© 2026 Mohammad Owais — Original Atlas at owais-geo.github.io/kashmir-glacial-lakes</div>';
+      }
+    }
+
+    // Watermark tamper-guard (restores watermark/badge if deleted or hidden via DevTools)
+    const WM_BADGE_HTML = '<span>© 2026 Mohammad Owais </span> · Kashmir GeoAI Atlas · Unauthorized Use Prohibited';
+
+    const attachAttrGuard = (el) => {
+      if (!el) return;
+      new MutationObserver(() => {
+        if (el.hasAttribute('style')) el.removeAttribute('style');
+        if (el.hidden) el.hidden = false;
+        if (el.className) el.className = '';
+        if (el.id === 'wm-badge' && !el.textContent.includes('Mohammad Owais')) {
+          el.innerHTML = WM_BADGE_HTML;
+        }
+      }).observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], childList: true, characterData: true, subtree: true });
+    };
+
+    const enforceWatermark = () => {
+      let g = document.getElementById('wm-grid');
+      if (!g) {
+        g = document.createElement('div');
+        g.id = 'wm-grid';
+        g.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(g);
+        attachAttrGuard(g);
+      }
+      let b = document.getElementById('wm-badge');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'wm-badge';
+        b.setAttribute('aria-hidden', 'true');
+        b.innerHTML = WM_BADGE_HTML;
+        document.body.appendChild(b);
+        attachAttrGuard(b);
+      }
+    };
+
+    attachAttrGuard(document.getElementById('wm-grid'));
+    attachAttrGuard(document.getElementById('wm-badge'));
+    new MutationObserver(enforceWatermark).observe(document.body, { childList: true });
   </script>
 </body>
 </html>
