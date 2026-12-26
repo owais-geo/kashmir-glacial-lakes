@@ -245,7 +245,7 @@
   <div class="top-controls">
     <button id="btnPanel" class="ctrl-btn active">PANEL: OPEN</button>
     <button id="btnLabels" class="ctrl-btn active">LABELS: ON</button>
-    <button id="btnBasemap" class="ctrl-btn active">BASEMAP: OBSIDIAN</button>
+    <button id="btnBasemap" class="ctrl-btn active">BASEMAP: SATELLITE</button>
     <button id="btn3D" class="ctrl-btn active">3D TERRAIN: ON</button>
     <button id="btnPosters" class="ctrl-btn poster-btn">GALLERY (9)</button>
   </div>
@@ -471,7 +471,7 @@
     let showHigh = true;
     let showLow = true;
     let showLabels = true;
-    let isSatellite = false;
+    let isSatellite = true;
     let is3D = true;
     let glofChart = null;
     let sparkInstance = null;
@@ -523,15 +523,15 @@
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#0B0F19' } },
-          { id: 'basemap-dark', type: 'raster', source: 'esri-dark', paint: { 'raster-opacity': 0.80, 'raster-brightness-max': 0.68 } },
-          { id: 'basemap-sat', type: 'raster', source: 'esri-sat', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.92 } },
+          { id: 'basemap-dark', type: 'raster', source: 'esri-dark', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.80, 'raster-brightness-max': 0.68 } },
+          { id: 'basemap-sat', type: 'raster', source: 'esri-sat', layout: { visibility: 'visible' }, paint: { 'raster-opacity': 0.92 } },
           {
             id: 'hillshade-layer', type: 'hillshade', source: 'hillshade-dem',
             paint: {
               'hillshade-shadow-color': '#04060C',
               'hillshade-highlight-color': '#64748B',
               'hillshade-accent-color': '#1E293B',
-              'hillshade-exaggeration': 0.80
+              'hillshade-exaggeration': 0.25
             }
           },
           { id: 'ref-labels', type: 'raster', source: 'esri-ref-labels', paint: { 'raster-opacity': 0.88 } }
